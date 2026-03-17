@@ -1,0 +1,3668 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>末世包租婆 · 最终完整版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 原有样式保持不变 */
+        .rating-S { color: gold; text-shadow: 0 0 5px gold; }
+        .rating-A { color: #d4af37; }
+        .rating-B { color: #a5d6a5; }
+        .rating-C { color: #b0bec5; }
+        .rating-D { color: #9e9e9e; }
+        .rating-E { color: #ff8a80; }
+        .rating-F { color: #d32f2f; font-weight: 900; }
+        .btn-hover { transition: all 0.2s ease; }
+        .btn-hover:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .lock-layer {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border-radius: 0.5rem;
+            z-index: 10;
+        }
+        .facility-tab-active {
+            border-bottom: 2px solid #F97316;
+            color: #F97316;
+        }
+        .trade-tab-active {
+            border-bottom: 2px solid #3b82f6;
+            color: #3b82f6;
+            font-weight: bold;
+        }
+        #storyOverlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .story-box {
+            max-width: 600px;
+            background: #1f2937;
+            border-radius: 1rem;
+            padding: 2rem;
+            border: 2px solid #e63946;
+            box-shadow: 0 0 30px #e6394666;
+            text-align: center;
+        }
+        .glow-text { text-shadow: 0 0 10px #e63946; }
+        .dispatched-tag {
+            background: #3b82f6;
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 999px;
+            margin-left: 0.3rem;
+        }
+        .filter-option {
+            background: #374151;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .filter-option:hover {
+            background: #4b5563;
+        }
+        .filter-option.selected {
+            background: #2563eb;
+            border: 1px solid #60a5fa;
+        }
+        .reputation-bar {
+            width: 100%;
+            height: 8px;
+            background: #4b5563;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .reputation-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #fbbf24, #f59e0b);
+            transition: width 0.3s;
+        }
+        .hp-bar, .hunger-bar {
+            width: 50px;
+            height: 6px;
+            background: #4b5563;
+            border-radius: 3px;
+            overflow: hidden;
+            display: inline-block;
+            margin-left: 4px;
+        }
+        .hp-fill { height: 100%; background: #ef4444; }
+        .hunger-fill { height: 100%; background: #fbbf24; }
+        .disabled-btn {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .exp-bar {
+            width: 60px;
+            height: 4px;
+            background: #4b5563;
+            border-radius: 2px;
+            overflow: hidden;
+            display: inline-block;
+            margin-left: 4px;
+        }
+        .exp-fill {
+            height: 100%;
+            background: #3b82f6;
+        }
+        .plot-box {
+            background: #4b5563;
+            border-radius: 0.25rem;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .workshop-item, .clinic-item, .school-item, .trade-item {
+            background: #374151;
+            border-radius: 0.5rem;
+            padding: 0.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .trade-input {
+            width: 60px;
+            background: #4b5563;
+            border: none;
+            color: white;
+            text-align: center;
+            border-radius: 0.25rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white font-sans min-h-screen">
+    <!-- 故事界面（精简背景） -->
+    <div id="storyOverlay">
+        <div class="story-box">
+            <h1 class="text-4xl font-bold mb-4 glow-text">🧟 末世包租婆 🧟</h1>
+            <div class="text-left space-y-4 text-gray-300">
+                <p>丧尸病毒爆发第7天，你被尸潮吞噬。</p>
+                <p>但再次睁眼，你重生回到末世前3天。</p>
+                <p>脑海里响起一个声音：</p>
+                <p class="text-yellow-400 font-bold">「检测到重生者...绑定房产证系统」</p>
+                <p>你继承了三间胶囊隔间（C01/C02/C03），成为末世中的庇护所。</p>
+                <p>招募租客、建造设施、管理资源，在末日中生存下去！</p>
+            </div>
+            <button id="acceptSystemBtn" class="mt-6 bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg text-xl btn-hover">
+                <i class="fa-solid fa-check-circle mr-2"></i>接受系统，开启新生
+            </button>
+        </div>
+    </div>
+
+    <!-- 游戏主界面 -->
+    <div id="gameContainer" class="hidden p-4 max-w-7xl mx-auto">
+        <!-- 顶部状态栏 -->
+        <div class="bg-gray-800 rounded-lg p-4 mb-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex gap-6">
+                <div><i class="fa-regular fa-calendar mr-1"></i>末世第 <span id="gameDay">1</span> 天</div>
+                <div><i class="fa-regular fa-clock mr-1"></i>距月结 <span id="monthLeft">30</span> 天</div>
+            </div>
+            <div class="flex gap-6 flex-wrap">
+                <div><i class="fa-solid fa-coins text-yellow-400 mr-1"></i><span id="money">30000</span></div>
+                <div><i class="fa-solid fa-gem text-purple-400 mr-1"></i><span id="crystal">0</span></div>
+                <div><i class="fa-solid fa-utensils text-orange-400 mr-1"></i>成品 <span id="finishedFoodTotal">0</span></div>
+                <div><i class="fa-solid fa-first-aid text-red-400 mr-1"></i><span id="medicine">0</span></div>
+                <div><i class="fa-solid fa-tree text-amber-700 mr-1"></i>木 <span id="wood">0</span></div>
+                <div><i class="fa-solid fa-gear text-gray-400 mr-1"></i>钢 <span id="steel">0</span></div>
+                <div><i class="fa-solid fa-bucket text-stone-400 mr-1"></i>水泥 <span id="cement">0</span></div>
+                <div><i class="fa-solid fa-bolt text-gray-500 mr-1"></i>钢筋 <span id="rebar">0</span></div>
+                <div><i class="fa-solid fa-cube text-slate-500 mr-1"></i>混凝土 <span id="concrete">0</span></div>
+                <div><i class="fa-solid fa-microchip text-blue-400 mr-1"></i>零件 <span id="parts">0</span></div>
+                <div><i class="fa-solid fa-flask text-purple-300 mr-1"></i>晶核碎片 <span id="crystalShard">0</span></div>
+                <div><i class="fa-solid fa-scroll text-amber-600 mr-1"></i>布料 <span id="cloth">0</span></div>
+                <div><i class="fa-solid fa-wine-bottle text-emerald-400 mr-1"></i>酒精 <span id="alcohol">0</span></div>
+                <div><i class="fa-solid fa-leaf text-green-500 mr-1"></i>草药 <span id="herb">0</span></div>
+                <div><i class="fa-solid fa-flask text-cyan-400 mr-1"></i>化学试剂 <span id="chemical">0</span></div>
+                <div><i class="fa-solid fa-book text-yellow-500 mr-1"></i>纸张 <span id="paper">0</span></div>
+                <div><i class="fa-solid fa-droplet text-indigo-400 mr-1"></i>墨水 <span id="ink">0</span></div>
+                <div><i class="fa-solid fa-microchip text-sky-300 mr-1"></i>电路板 <span id="circuit">0</span></div>
+            </div>
+            <div class="flex gap-4">
+                <button id="tenantBtn" class="bg-blue-600 px-3 py-1 rounded-lg btn-hover"><i class="fa-solid fa-user-plus mr-1"></i>租客 <span id="tenantCount">0</span></button>
+                <button id="storageBtn" class="bg-gray-600 px-3 py-1 rounded-lg btn-hover"><i class="fa-solid fa-warehouse mr-1"></i>仓库</button>
+                <button id="levelBtn" class="bg-gray-700 px-3 py-1 rounded-lg btn-hover"><i class="fa-solid fa-level-up mr-1"></i>Lv.<span id="level">1</span> <span id="levelTitle">新手房东</span></button>
+                <button id="tutorialBtn" class="bg-gray-600 px-3 py-1 rounded-lg btn-hover"><i class="fa-solid fa-question-circle mr-1"></i>教程</button>
+            </div>
+        </div>
+
+        <!-- 名声条区域 -->
+        <div class="bg-gray-800 rounded-lg p-3 mb-4 flex items-center gap-4">
+            <div class="flex items-center gap-2 w-1/3">
+                <i class="fa-solid fa-star text-yellow-400"></i>
+                <span class="font-bold text-sm" id="reputationTitle">无名小卒</span>
+            </div>
+            <div class="flex-1">
+                <div class="reputation-bar">
+                    <div class="reputation-fill" id="reputationFill" style="width:0%"></div>
+                </div>
+            </div>
+            <div class="text-sm text-gray-300">
+                <span id="reputationValue">0</span>/10000
+            </div>
+        </div>
+
+        <!-- 主区域 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <!-- 左侧：房产管理 -->
+            <div class="lg:col-span-2 bg-gray-800 rounded-lg p-4">
+                <h2 class="text-xl font-bold mb-4 flex items-center justify-between">
+                    <span><i class="fa-solid fa-building mr-2"></i>房产管理</span>
+                    <span class="text-sm text-gray-400">累计出租 <span id="totalRented">0</span> 人</span>
+                </h2>
+                <div id="roomList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- 右侧：公共设施 + 交易 -->
+            <div class="space-y-4">
+                <!-- 公共设施 -->
+                <div class="bg-gray-800 rounded-lg p-4">
+                    <h2 class="text-xl font-bold mb-2"><i class="fa-solid fa-warehouse mr-2"></i>公共设施</h2>
+                    <div class="flex flex-wrap border-b border-gray-700 mb-2">
+                        <button class="tab-facility px-3 py-1 text-sm font-bold facility-tab-active" data-tab="kitchen">厨房</button>
+                        <button class="tab-facility px-3 py-1 text-sm text-gray-400" data-tab="garden">菜地</button>
+                        <button class="tab-facility px-3 py-1 text-sm text-gray-400" data-tab="workshop">工坊</button>
+                        <button class="tab-facility px-3 py-1 text-sm text-gray-400" data-tab="clinic">诊所</button>
+                        <button class="tab-facility px-3 py-1 text-sm text-gray-400" data-tab="school">学校</button>
+                    </div>
+                    <div id="facilityContent" class="min-h-[200px]"></div>
+                </div>
+
+                <!-- 物资交易（全中文） -->
+                <div class="bg-gray-800 rounded-lg p-4" id="tradeModule">
+                    <h2 class="text-xl font-bold mb-2"><i class="fa-solid fa-store mr-2"></i>物资交易</h2>
+                    <div class="flex border-b border-gray-700 mb-2">
+                        <button class="tab-trade px-3 py-1 text-sm trade-tab-active" data-tab="market">普通市场</button>
+                        <button class="tab-trade px-3 py-1 text-sm text-gray-400" data-tab="blackmarket">黑市</button>
+                    </div>
+                    <div id="tradeContent" class="min-h-[200px]"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部操作栏（无任务按钮） -->
+        <div class="bg-gray-800 rounded-lg p-4 mt-4 flex flex-wrap items-center justify-center gap-6">
+            <button id="nextDayBtn" class="bg-green-600 px-6 py-2 rounded-lg btn-hover"><i class="fa-regular fa-hand-point-right mr-2"></i>下一天</button>
+            <button id="monthBtn" class="bg-yellow-600 px-6 py-2 rounded-lg btn-hover"><i class="fa-regular fa-calendar-check mr-2"></i>月结</button>
+            <button id="buildBtn" class="bg-purple-600 px-6 py-2 rounded-lg btn-hover"><i class="fa-solid fa-hammer mr-2"></i>建造新房</button>
+            <button id="batchDispatchBtn" class="bg-indigo-600 px-6 py-2 rounded-lg btn-hover"><i class="fa-solid fa-people-arrows mr-2"></i>批量派遣</button>
+        </div>
+    </div>
+
+    <!-- 教程模态框（详细说明） -->
+    <div id="tutorialModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-96 max-w-full max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-book-open mr-2 text-blue-400"></i>📖 末世生存手册</h3>
+            <div class="space-y-3 text-sm text-gray-300">
+                <p><span class="text-yellow-400 font-bold">🏠 房产管理</span> – 每个房间可入住租客，点击“装修”提升租金。累计出租人数可提升房东等级。</p>
+                <p><span class="text-yellow-400 font-bold">📦 派遣系统</span> – 派遣租客外出搜寻物资，收益由玩家与租客对半分。租客个人资金用于支付月租。</p>
+                <p><span class="text-yellow-400 font-bold">⚡ 职业与异能</span> – 租客通过派遣和工作获得经验，提升职业等级（最多3级）。异能者可消耗晶核升级异能。</p>
+                <p><span class="text-yellow-400 font-bold">🍳 厨房</span> – 将食材加工成食物，可雇佣厨师提高成功率。</p>
+                <p><span class="text-yellow-400 font-bold">🌱 菜地</span> – 种植种子收获食材，可雇佣园丁增加产量。</p>
+                <p><span class="text-yellow-400 font-bold">🔧 工坊</span> – 制造工具、维修设施、拆解废旧物品，可雇佣机械师。制造的装备可以分配给租客使用。</p>
+                <p><span class="text-yellow-400 font-bold">🏥 诊所</span> – 生产药品、治疗受伤租客，可雇佣医生。</p>
+                <p><span class="text-yellow-400 font-bold">📚 学校</span> – 培训租客、觉醒异能、培养毕业生，可雇佣教师。</p>
+                <p><span class="text-yellow-400 font-bold">💰 交易市场</span> – 普通市场与黑市，价格每日波动，随机事件影响交易。</p>
+                <p><span class="text-yellow-400 font-bold">🔨 装修</span> – 为房间安装各种装修，提升租金，部分装修有特殊效果。</p>
+                <p><span class="text-yellow-400 font-bold">📈 名声系统</span> – 名声越高，吸引的租客评级越高，还能降低市场负面事件概率。</p>
+                <p><span class="text-yellow-400 font-bold">⚠️ 注意事项</span> – 已指派为设施雇员的租客无法派遣；租客受伤需及时治疗；月结时若租客资金不足可能逃跑。</p>
+            </div>
+            <button id="closeTutorialBtn" class="mt-4 bg-blue-600 px-4 py-2 rounded-lg w-full">我明白了</button>
+        </div>
+    </div>
+
+    <!-- 等级信息模态框 -->
+    <div id="levelInfoModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-96 max-w-full max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">📊 房东等级成长表</h3>
+            <table class="w-full text-sm">
+                <thead><tr class="border-b border-gray-700"><th class="text-left">等级</th><th class="text-left">称号</th><th class="text-left">累计出租</th></tr></thead>
+                <tbody id="levelTableBody"></tbody>
+            </table>
+            <button id="closeLevelModal" class="mt-4 bg-blue-600 px-4 py-2 rounded-lg w-full">关闭</button>
+        </div>
+    </div>
+
+    <!-- 租客申请模态框 -->
+    <div id="tenantModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-11/12 max-w-2xl max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">今日租客申请</h3>
+                <button id="closeTenantModal" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="reputationHint" class="text-sm text-yellow-400 mb-3 p-2 bg-gray-700 rounded"></div>
+            <div id="applicantsList" class="space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- 建造模态框 -->
+    <div id="buildModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-96 max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4">建造新房型</h3>
+            <div id="buildList" class="space-y-3"></div>
+            <button id="closeBuildModal" class="mt-4 bg-gray-600 px-4 py-2 rounded-lg w-full">关闭</button>
+        </div>
+    </div>
+
+    <!-- 装修模态框 -->
+    <div id="decorModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-96 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold" id="decorModalTitle">装修面板</h3>
+                <button id="closeDecorModal" class="text-gray-400 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div id="decorModalContent"></div>
+        </div>
+    </div>
+
+    <!-- 批量派遣模态框 -->
+    <div id="batchDispatchModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-96 max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-people-arrows mr-2"></i>批量派遣</h3>
+            <p class="text-sm text-gray-300 mb-3">选择要派遣的租客条件（已派遣、设施雇员除外）</p>
+            <div id="filterOptions" class="space-y-2">
+                <div class="filter-option selected" data-filter="powerOnly">
+                    <span class="font-bold text-blue-300">⚡ 仅异能者</span>
+                    <p class="text-xs text-gray-400">只派遣拥有异能的租客</p>
+                </div>
+                <div class="filter-option" data-filter="ratingB">
+                    <span class="font-bold text-green-300">⭐ 评级 ≥ B</span>
+                    <p class="text-xs text-gray-400">派遣评级B及以上的租客</p>
+                </div>
+                <div class="filter-option" data-filter="ratingA">
+                    <span class="font-bold text-yellow-300">🏆 评级 ≥ A</span>
+                    <p class="text-xs text-gray-400">只派遣评级A及以上的精英</p>
+                </div>
+                <div class="filter-option" data-filter="all">
+                    <span class="font-bold text-gray-300">👥 所有租客</span>
+                    <p class="text-xs text-gray-400">派遣所有未外出的租客</p>
+                </div>
+            </div>
+            <div class="flex gap-2 mt-4">
+                <button id="executeBatchDispatch" class="bg-green-600 px-4 py-2 rounded-lg flex-1">开始派遣</button>
+                <button id="closeBatchModal" class="bg-gray-600 px-4 py-2 rounded-lg">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 仓库模态框 -->
+    <div id="storageModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-96 max-h-[80vh] overflow-y-auto">
+            <h3 class="text-xl font-bold mb-4"><i class="fa-solid fa-warehouse mr-2"></i>仓库</h3>
+            <div class="space-y-4">
+                <div>
+                    <h4 class="font-bold text-yellow-400">🥦 食材</h4>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div>土豆: <span id="storagePotato">0</span></div>
+                        <div>青菜: <span id="storageGreen">0</span></div>
+                        <div>番茄: <span id="storageTomato">0</span></div>
+                        <div>玉米: <span id="storageCorn">0</span></div>
+                        <div>肉罐头: <span id="storageMeatCan">0</span></div>
+                        <div>水果: <span id="storageFruit">0</span></div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-green-400">🍲 成品食物</h4>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div>土豆泥: <span id="storagePotatoMush">0</span></div>
+                        <div>青菜汤: <span id="storageGreenSoup">0</span></div>
+                        <div>番茄炒蛋: <span id="storageTomatoEgg">0</span></div>
+                        <div>玉米浓汤: <span id="storageCornSoup">0</span></div>
+                        <div>肉罐头炖菜: <span id="storageMeatStew">0</span></div>
+                        <div>水果拼盘: <span id="storageFruitPlate">0</span></div>
+                        <div>医疗餐: <span id="storageMedMeal">0</span></div>
+                        <div>能量棒: <span id="storageEnergyBar">0</span></div>
+                        <div>异能药剂: <span id="storagePowerPotion">0</span></div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-blue-400">🌱 种子</h4>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div>土豆种子: <span id="storageSeedPotato">0</span></div>
+                        <div>青菜种子: <span id="storageSeedGreen">0</span></div>
+                        <div>番茄种子: <span id="storageSeedTomato">0</span></div>
+                        <div>玉米种子: <span id="storageSeedCorn">0</span></div>
+                        <div>异能种子: <span id="storageSeedFruit">0</span></div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-purple-400">⚙️ 工坊/学校/诊所材料</h4>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div>木材: <span id="storageWood">0</span></div>
+                        <div>钢材: <span id="storageSteel">0</span></div>
+                        <div>零件: <span id="storageParts">0</span></div>
+                        <div>电子元件: <span id="storageElectronics">0</span></div>
+                        <div>晶核碎片: <span id="storageCrystalShard">0</span></div>
+                        <div>布料: <span id="storageCloth">0</span></div>
+                        <div>酒精: <span id="storageAlcohol">0</span></div>
+                        <div>草药: <span id="storageHerb">0</span></div>
+                        <div>化学试剂: <span id="storageChemical">0</span></div>
+                        <div>纸张: <span id="storagePaper">0</span></div>
+                        <div>墨水: <span id="storageInk">0</span></div>
+                        <div>电路板: <span id="storageCircuit">0</span></div>
+                        <div>基础教材: <span id="storageTextbook">0</span></div>
+                        <div>高级教材: <span id="storageAdvTextbook">0</span></div>
+                        <div>实验器材: <span id="storageEquipment">0</span></div>
+                        <div>异能结晶: <span id="storageCrystalCore">0</span></div>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-bold text-purple-400">💎 其他</h4>
+                    <div class="grid grid-cols-2 gap-2 text-sm">
+                        <div>晶核: <span id="storageCrystal">0</span></div>
+                        <div>药品: <span id="storageMedicine">0</span></div>
+                    </div>
+                </div>
+            </div>
+            <button id="closeStorageModal" class="mt-4 bg-gray-600 px-4 py-2 rounded-lg w-full">关闭</button>
+        </div>
+    </div>
+
+    <!-- 异能升级模态框 -->
+    <div id="powerUpgradeModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-80 max-w-full">
+            <h3 class="text-xl font-bold mb-4">⚡ 异能升级</h3>
+            <p id="powerTenantInfo" class="text-sm mb-2"></p>
+            <p class="text-sm">当前等级: <span id="currentPowerLevel">0</span></p>
+            <p class="text-sm">升级消耗: <span id="powerUpgradeCost">1</span> 晶核</p>
+            <p class="text-sm">效果: 异能系数提升0.2/级</p>
+            <div class="flex gap-2 mt-4">
+                <button id="confirmPowerUpgrade" class="bg-green-600 px-4 py-2 rounded-lg flex-1">升级</button>
+                <button id="closePowerModal" class="bg-gray-600 px-4 py-2 rounded-lg">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 工坊拆解模态框 -->
+    <div id="dismantleModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-80 max-w-full">
+            <h3 class="text-xl font-bold mb-4">🔨 拆解物品</h3>
+            <p class="text-sm mb-2">选择要拆解的物品：</p>
+            <div id="dismantleList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <button id="closeDismantleModal" class="mt-4 bg-gray-600 px-4 py-2 rounded-lg w-full">取消</button>
+        </div>
+    </div>
+
+    <!-- 诊所治疗模态框 -->
+    <div id="treatModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-80 max-w-full">
+            <h3 class="text-xl font-bold mb-4">🏥 治疗租客</h3>
+            <p class="text-sm mb-2">选择要治疗的租客：</p>
+            <div id="treatList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <button id="closeTreatModal" class="mt-4 bg-gray-600 px-4 py-2 rounded-lg w-full">取消</button>
+        </div>
+    </div>
+
+    <!-- 学校培训模态框 -->
+    <div id="schoolTrainModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-80 max-w-full">
+            <h3 class="text-xl font-bold mb-4">📚 培训租客</h3>
+            <p class="text-sm mb-2">选择培训项目：</p>
+            <div id="trainTypeSelect" class="space-y-2 mb-3">
+                <div class="flex justify-between items-center">
+                    <span>职业进修</span>
+                    <button class="bg-blue-600 px-2 py-1 rounded text-xs" data-train="advance">选择</button>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>异能觉醒</span>
+                    <button class="bg-blue-600 px-2 py-1 rounded text-xs" data-train="awaken">选择</button>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>异能提升</span>
+                    <button class="bg-blue-600 px-2 py-1 rounded text-xs" data-train="upgrade">选择</button>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>新生培养</span>
+                    <button class="bg-blue-600 px-2 py-1 rounded text-xs" data-train="graduate">选择</button>
+                </div>
+            </div>
+            <div id="trainStudentList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <button id="closeTrainModal" class="mt-4 bg-gray-600 px-4 py-2 rounded-lg w-full">取消</button>
+        </div>
+    </div>
+
+    <!-- 新增喂食选择模态框 -->
+    <div id="feedModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-80 max-w-full">
+            <h3 class="text-xl font-bold mb-4">🍽️ 选择食物</h3>
+            <p class="text-sm mb-2">选择要喂给租客的食物：</p>
+            <div id="feedFoodList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <button id="closeFeedModal" class="mt-4 bg-gray-600 px-4 py-2 rounded-lg w-full">取消</button>
+        </div>
+    </div>
+
+    <!-- 新增装备管理模态框 -->
+    <div id="equipModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-80 max-w-full">
+            <h3 class="text-xl font-bold mb-4">🔧 装备管理</h3>
+            <p id="equipTenantInfo" class="text-sm mb-2"></p>
+            <div id="equipSlots" class="space-y-2"></div>
+            <button id="closeEquipModal" class="mt-4 bg-gray-600 px-4 py-2 rounded-lg w-full">关闭</button>
+        </div>
+    </div>
+
+    <!-- 选择装备子模态框 -->
+    <div id="selectEquipModal" class="fixed inset-0 bg-black bg-opacity-70 flex items-center justify-center hidden z-50">
+        <div class="bg-gray-800 rounded-lg p-6 w-80 max-w-full">
+            <h3 class="text-xl font-bold mb-4">🔍 选择装备</h3>
+            <div id="selectEquipList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            <button id="closeSelectEquipModal" class="mt-4 bg-gray-600 px-4 py-2 rounded-lg w-full">取消</button>
+        </div>
+    </div>
+
+    <script>
+        // ---------- 游戏核心数据 ----------
+        let game = {
+            day: 1,
+            monthLeft: 30,
+            money: 30000,
+            crystal: 0,
+            medicine: 0,
+            wood: 0,
+            steel: 0,
+            cement: 0,
+            rebar: 0,
+            concrete: 0,
+            parts: 0,
+            electronics: 0,
+            crystalShard: 0,
+            cloth: 0,
+            alcohol: 0,
+            herb: 0,
+            chemical: 0,
+            paper: 0,
+            ink: 0,
+            circuit: 0,
+            textbook: 0,
+            advTextbook: 0,
+            equipment: 0,
+            crystalCore: 0,
+            // 新增装备库存（确保初始存在）
+            armor: 0,
+            knife: 0,
+            amplifier: 0,
+            shovel: 0,
+            flashlight: 0,
+            level: 1,
+            levelTitle: '新手房东',
+            totalRented: 0,
+            food: { potato: 0, green: 0, tomato: 0, corn: 0, meatCan: 0, fruit: 0 },
+            finishedFood: {
+                potatoMush: 0, greenSoup: 0, tomatoEgg: 0, cornSoup: 0,
+                meatStew: 0, fruitPlate: 0, medMeal: 0, energyBar: 0, powerPotion: 0
+            },
+            seeds: { potato: 5, green: 5, tomato: 0, corn: 0, fruit: 0 },
+            // 市场物品价格
+            market: {
+                potato: { base: 50, current: 50, range: 3 },
+                green: { base: 40, current: 40, range: 3 },
+                tomato: { base: 100, current: 100, range: 5 },
+                corn: { base: 90, current: 90, range: 5 },
+                meatCan: { base: 250, current: 250, range: 0 },
+                fruit: { base: 500, current: 500, range: 0 },
+                wood: { base: 20, current: 20, range: 2 },
+                steel: { base: 50, current: 50, range: 3 },
+                parts: { base: 30, current: 30, range: 2 },
+                cloth: { base: 10, current: 10, range: 1 },
+                alcohol: { base: 20, current: 20, range: 2 },
+                herb: { base: 25, current: 25, range: 2 },
+                paper: { base: 10, current: 10, range: 1 },
+                ink: { base: 15, current: 15, range: 1 },
+                medicine: { base: 30, current: 30, range: 3 },
+                antiseptic: { base: 40, current: 40, range: 3 }
+            },
+            blackMarket: {
+                fruit: { price: 500, currency: 'gold' },
+                meatCan: { price: 250, currency: 'gold' },
+                crystalShard: { price: 200, currency: 'gold' },
+                chemical: { price: 80, currency: 'gold' },
+                electronics: { price: 100, currency: 'gold' },
+                circuit: { price: 80, currency: 'gold' },
+                textbook: { price: 50, currency: 'gold' },
+                advTextbook: { price: 200, currency: 'gold' },
+                equipment: { price: 150, currency: 'gold' },
+                crystalCore: { price: 500, currency: 'gold', alt: { crystal: 3 } },
+                armor: { price: 800, currency: 'gold' },
+                knife: { price: 600, currency: 'gold' },
+                amplifier: { price: 1200, currency: 'crystal' },
+                randomTenant: { price: 1000, currency: 'gold', special: true }
+            },
+            tradeVolume: {},
+            applicants: [],
+            rooms: {},
+            // 完整装修数据
+            upgrades: [
+                { id: 'wall', name: '🧱加固墙', levelReq: 1, cost: 2000, crystalCost: 0, rentMult: 0.15, type: 'base', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'bed', name: '🛏️舒适床', levelReq: 1, cost: 1500, crystalCost: 0, rentMult: 0.10, type: 'base', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'wardrobe', name: '🗄️简易衣柜', levelReq: 1, cost: 500, crystalCost: 0, rentMult: 0.05, type: 'base', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'light', name: '💡应急灯', levelReq: 1, cost: 300, crystalCost: 0, rentMult: 0.03, type: 'base', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'door', name: '🔒防盗门', levelReq: 2, cost: 2500, crystalCost: 0, rentMult: 0.20, type: 'base', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'detector', name: '🔍异能检测仪', levelReq: 3, cost: 3000, crystalCost: 0, rentMult: 0.00, type: 'rare', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'ac', name: '❄️空调', levelReq: 4, cost: 3000, crystalCost: 0, rentMult: 0.25, type: 'base', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'toilet', name: '🚽独立卫生间', levelReq: 6, cost: 4000, crystalCost: 0, rentMult: 0.30, type: 'adv', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'minikitchen', name: '🍳简易厨房', levelReq: 7, cost: 3000, crystalCost: 0, rentMult: 0.18, type: 'adv', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'purifier', name: '💨空气净化器', levelReq: 8, cost: 3500, crystalCost: 0, rentMult: 0.25, type: 'adv', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'crystalconverter', name: '💎晶核转化器', levelReq: 9, cost: 8000, crystalCost: 0, rentMult: 0.30, type: 'rare', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'floorheat', name: '🔥地暖', levelReq: 10, cost: 5000, crystalCost: 0, rentMult: 0.40, type: 'adv', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'weaponrack', name: '🔫武器架', levelReq: 12, cost: 6000, crystalCost: 0, rentMult: 0.35, type: 'rare', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'poweramp', name: '⚡异能增幅室', levelReq: 15, cost: 15000, crystalCost: 20, rentMult: 0.50, type: 'exclusive', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] },
+                { id: 'barrier', name: '✨圣光结界', levelReq: 15, cost: 20000, crystalCost: 30, rentMult: 0.60, type: 'exclusive', applyTo: ['capsule','dorm','single','double','family','elite','medical','villa','power','bunker'] }
+            ],
+            facilities: {
+                kitchen: { name: '基础厨房', levelReq: 3, cost: 1200, built: false, employee: null, jobReq: '厨师', effect: '制作食物', maint: 60, score: 5, advanced: false, disabled: 0, wear: 0 },
+                kitchen2: { name: '进阶厨房', levelReq: 11, cost: 3000, built: false, employee: null, jobReq: '高级厨师', effect: '高级食谱', maint: 150, score: 20, advanced: true, disabled: 0, wear: 0 },
+                garden: { name: '初级菜地', levelReq: 5, cost: 1500, built: false, employee: null, jobReq: '园丁', effect: '种植初级作物', maint: 75, score: 5, advanced: false, disabled: 0, wear: 0, plots: [] },
+                garden2: { name: '高级菜地', levelReq: 12, cost: 2500, built: false, employee: null, jobReq: '资深园丁', effect: '种植高级作物', maint: 125, score: 20, advanced: true, disabled: 0, wear: 0, plots: [] },
+                workshop: { name: '基础工坊', levelReq: 7, cost: 1800, built: false, employee: null, jobReq: '机械师', effect: '制造基础物品', maint: 90, score: 10, advanced: false, disabled: 0, wear: 0 },
+                workshop2: { name: '高级工坊', levelReq: 14, cost: 5000, built: false, employee: null, jobReq: '机械大师', effect: '制造高级物品', maint: 200, score: 20, advanced: true, disabled: 0, wear: 0 },
+                clinic: { name: '基础诊所', levelReq: 9, cost: 2000, built: false, employee: null, jobReq: '医生', effect: '治疗轻伤', maint: 100, score: 10, advanced: false, disabled: 0, wear: 0 },
+                clinic2: { name: '综合医院', levelReq: 15, cost: 8000, built: false, employee: null, jobReq: '主任医师', effect: '治疗重伤', maint: 400, score: 20, advanced: true, disabled: 0, wear: 0 },
+                school: { name: '初级培训中心', levelReq: 14, cost: 5000, built: false, employee: null, jobReq: '教师', effect: '基础培训', maint: 250, score: 10, advanced: false, disabled: 0, wear: 0 },
+                school2: { name: '异能学院', levelReq: 18, cost: 12000, built: false, employee: null, jobReq: '教授', effect: '高级培训', maint: 600, score: 20, advanced: true, disabled: 0, wear: 0 }
+            },
+            dispatched: {},
+            reputation: 0,
+            reputationLevel: 1,
+            reputationTitle: '无名小卒',
+            noHighRatingDays: 0,
+            dailyReputationGain: 0,
+            dailyReputationLoss: 0,
+            negativeReputation: 0,
+            selectedPowerTenant: null,
+            schoolSelectedTenant: null,
+            schoolTrainType: null,
+            feedTenant: null,
+            feedRoomId: null,
+            feedBedIdx: null
+        };
+
+        // 物品中文名称映射
+        const itemNameMap = {
+            potato: '土豆', green: '青菜', tomato: '番茄', corn: '玉米', meatCan: '肉罐头', fruit: '水果',
+            wood: '木材', steel: '钢材', parts: '零件', electronics: '电子元件', cement: '水泥',
+            cloth: '布料', alcohol: '酒精', herb: '草药', chemical: '化学试剂',
+            paper: '纸张', ink: '墨水', circuit: '电路板',
+            textbook: '基础教材', advTextbook: '高级教材', equipment: '实验器材', crystalCore: '异能结晶',
+            medicine: '药品', antiseptic: '消毒水', crystalShard: '晶核碎片', crystal: '晶核',
+            armor: '合金护甲', knife: '战术刀具', amplifier: '异能增幅器', shovel: '铁锹', flashlight: '手电筒',
+            potatoMush: '土豆泥', greenSoup: '青菜汤', tomatoEgg: '番茄炒蛋', cornSoup: '玉米浓汤',
+            meatStew: '肉罐头炖菜', fruitPlate: '水果拼盘', medMeal: '医疗餐', energyBar: '能量棒', powerPotion: '异能药剂'
+        };
+
+        // 成品食物列表（用于喂食）
+        const finishedFoodList = [
+            { id: 'potatoMush', name: '土豆泥' },
+            { id: 'greenSoup', name: '青菜汤' },
+            { id: 'tomatoEgg', name: '番茄炒蛋' },
+            { id: 'cornSoup', name: '玉米浓汤' },
+            { id: 'meatStew', name: '肉罐头炖菜' },
+            { id: 'fruitPlate', name: '水果拼盘' },
+            { id: 'medMeal', name: '医疗餐' },
+            { id: 'energyBar', name: '能量棒' },
+            { id: 'powerPotion', name: '异能药剂' }
+        ];
+
+        // 工坊制造配方
+        const workshopRecipes = {
+            basic: [
+                { name: '简易扳手', id: 'wrench', materials: { wood: 2, parts: 1 }, effect: '维修成本-10%', type: 'tool', difficulty: 0 },
+                { name: '铁锹', id: 'shovel', materials: { wood: 3, steel: 1 }, effect: '派遣采集收益+10%', type: 'tool', difficulty: 0 },
+                { name: '手电筒', id: 'flashlight', materials: { parts: 2, electronics: 1 }, effect: '派遣受伤风险-5%', type: 'tool', difficulty: 0 },
+                { name: '基础教材', id: 'textbook', materials: { paper: 3, ink: 1 }, effect: '用于初级培训', type: 'material', difficulty: 0 }
+            ],
+            advanced: [
+                { name: '合金护甲', id: 'armor', materials: { steel: 3, parts: 2 }, effect: '派遣死亡风险-15%', type: 'armor', difficulty: 1 },
+                { name: '战术刀具', id: 'knife', materials: { steel: 2, parts: 2 }, effect: '派遣战斗收益+20%', type: 'weapon', difficulty: 1 },
+                { name: '小型发电机', id: 'generator', materials: { steel: 5, electronics: 3, crystalShard: 1 }, effect: '设施维护费-20%', type: 'facility', difficulty: 2 },
+                { name: '异能增幅器', id: 'amplifier', materials: { electronics: 4, crystalShard: 3 }, effect: '异能者收益系数+0.3', type: 'power', difficulty: 2 },
+                { name: '高级教材', id: 'advTextbook', materials: { textbook: 2, circuit: 1 }, effect: '用于高级培训', type: 'material', difficulty: 1 },
+                { name: '实验器材', id: 'equipment', materials: { circuit: 2, steel: 1 }, effect: '用于异能觉醒', type: 'material', difficulty: 1 },
+                { name: '异能结晶', id: 'crystalCore', materials: { crystalShard: 3 }, effect: '用于培养异能者', type: 'material', difficulty: 1 }
+            ]
+        };
+
+        // 厨房食谱
+        const kitchenRecipes = {
+            basic: [
+                { name: '土豆泥', id: 'potatoMush', ingredients: { potato: 1 }, effect: '恢复少量饥饿', type: 'food', difficulty: 0 },
+                { name: '青菜汤', id: 'greenSoup', ingredients: { green: 1 }, effect: '恢复少量饥饿', type: 'food', difficulty: 0 }
+            ],
+            advanced: [
+                { name: '番茄炒蛋', id: 'tomatoEgg', ingredients: { tomato: 1 }, effect: '恢复中量饥饿，可能提升战力', type: 'food', difficulty: 1 },
+                { name: '玉米浓汤', id: 'cornSoup', ingredients: { corn: 1 }, effect: '恢复中量饥饿，获得温暖buff', type: 'food', difficulty: 1 },
+                { name: '肉罐头炖菜', id: 'meatStew', ingredients: { meatCan: 1, potato: 1 }, effect: '恢复大量饥饿，治愈轻伤', type: 'food', difficulty: 2 },
+                { name: '水果拼盘', id: 'fruitPlate', ingredients: { fruit: 1 }, effect: '恢复大量饥饿，可能提升异能', type: 'food', difficulty: 2 },
+                { name: '医疗餐', id: 'medMeal', ingredients: { meatCan: 1, tomato: 1 }, effect: '恢复伤势，相当于半个医疗包', type: 'food', difficulty: 2 },
+                { name: '能量棒', id: 'energyBar', ingredients: { corn: 1, fruit: 1 }, effect: '提升派遣收益15%（持续一天）', type: 'food', difficulty: 2 },
+                { name: '异能药剂', id: 'powerPotion', ingredients: { fruit: 1, crystal: 1 }, effect: '临时赋予异能', type: 'food', difficulty: 3 }
+            ]
+        };
+
+        // 诊所药品配方
+        const clinicRecipes = {
+            basic: [
+                { name: '绷带', id: 'bandage', materials: { cloth: 2 }, effect: '恢复20 HP', type: 'heal', heal: 20, difficulty: 0 },
+                { name: '消毒水', id: 'antiseptic', materials: { alcohol: 1, herb: 1 }, effect: '治愈感染', type: 'cure', heal: 0, difficulty: 0 }
+            ],
+            advanced: [
+                { name: '抗生素', id: 'antibiotic', materials: { chemical: 2, herb: 3 }, effect: '恢复50 HP，治愈重伤', heal: 50, type: 'heal', difficulty: 1 },
+                { name: '急救包', id: 'firstaid', materials: { bandage: 2, antiseptic: 1, antibiotic: 1 }, effect: '恢复80 HP，移除所有负面状态', heal: 80, type: 'heal', difficulty: 2 },
+                { name: '血清', id: 'serum', materials: { chemical: 3, crystalShard: 1 }, effect: '恢复异能者50 HP', heal: 50, type: 'heal', difficulty: 2 }
+            ]
+        };
+
+        // 可拆解物品列表
+        const dismantleItems = [
+            { name: '简易扳手', id: 'wrench', materials: { parts: 1, wood: 1 } },
+            { name: '铁锹', id: 'shovel', materials: { wood: 2, steel: 1 } },
+            { name: '手电筒', id: 'flashlight', materials: { parts: 1, electronics: 1 } },
+            { name: '合金护甲', id: 'armor', materials: { steel: 2, parts: 1 } },
+            { name: '战术刀具', id: 'knife', materials: { steel: 1, parts: 1 } },
+            { name: '基础教材', id: 'textbook', materials: { paper: 2, ink: 1 } },
+            { name: '高级教材', id: 'advTextbook', materials: { textbook: 1, circuit: 1 } }
+        ];
+
+        // 职业升级所需经验表
+        const profExpNeeded = [0, 100, 300, 600];
+
+        // 异能等级系数
+        function getPowerFactorByLevel(level) {
+            return 1.0 + (level - 1) * 0.2;
+        }
+
+        // 初始化房间池（10种房型）
+        function initRooms() {
+            let rooms = {};
+            const types = [
+                { id: 'capsule', name: '胶囊隔间', capacity: 1, unlock: 1, cost: 1000, extra: {}, baseRent: 1000, count: 10 },
+                { id: 'dorm', name: '集体宿舍', capacity: 4, unlock: 2, cost: 3500, extra: {}, baseRent: 800, count: 10 },
+                { id: 'single', name: '标准单间', capacity: 1, unlock: 4, cost: 6000, extra: {}, baseRent: 1500, count: 10 },
+                { id: 'double', name: '温馨双居', capacity: 2, unlock: 6, cost: 12000, extra: {}, baseRent: 1200, count: 10 },
+                { id: 'family', name: '家庭套房', capacity: 3, unlock: 8, cost: 25000, extra: { wood: 50 }, baseRent: 1000, count: 10 },
+                { id: 'elite', name: '精英公寓', capacity: 1, unlock: 10, cost: 45000, extra: { steel: 30 }, baseRent: 2000, count: 10 },
+                { id: 'medical', name: '医疗隔离室', capacity: 1, unlock: 12, cost: 35000, extra: { medicine: 10 }, baseRent: 1800, count: 10 },
+                { id: 'villa', name: '独栋别墅', capacity: 4, unlock: 15, cost: 120000, extra: { cement: 100, wood: 50 }, baseRent: 1500, count: 10 },
+                { id: 'power', name: '异能修炼室', capacity: 1, unlock: 18, cost: 200000, extra: { crystal: 20, steel: 50 }, baseRent: 2500, count: 10 },
+                { id: 'bunker', name: '地下堡垒', capacity: 6, unlock: 20, cost: 150000, extra: { rebar: 80, concrete: 80 }, baseRent: 2000, count: 10 }
+            ];
+
+            types.forEach(t => {
+                for (let i = 1; i <= t.count; i++) {
+                    let id = t.id + i.toString().padStart(2, '0');
+                    let built = (t.id === 'capsule' && i <= 3);
+                    rooms[id] = {
+                        id: id,
+                        name: t.name + ' ' + i,
+                        type: t.id,
+                        capacity: t.capacity,
+                        unlockLevel: t.unlock,
+                        built: built,
+                        cost: t.cost,
+                        extra: { ...t.extra },
+                        baseRent: t.baseRent,
+                        maint: Math.floor(t.cost * 0.01),
+                        beds: new Array(t.capacity).fill(null),
+                        upgrades: []
+                    };
+                }
+            });
+            return rooms;
+        }
+        game.rooms = initRooms();
+
+        // 初始化菜地种植位
+        for (let facKey of ['garden', 'garden2']) {
+            if (game.facilities[facKey]) {
+                game.facilities[facKey].plots = [
+                    { seed: null, daysLeft: 0 },
+                    { seed: null, daysLeft: 0 },
+                    { seed: null, daysLeft: 0 },
+                    { seed: null, daysLeft: 0 }
+                ];
+            }
+        }
+
+        // 职业评级映射
+        const jobRatings = {
+            '异能者':'S','兵王':'A','高级医生':'A','机械大师':'A',
+            '医生':'B','厨师':'B','园丁':'B','佣兵':'B','高级厨师':'A','资深园丁':'A','园艺大师':'S','机械师':'B','高级机械师':'A','机械大师':'S','主任医师':'A','神医':'S',
+            '教师':'B','高级教师':'A','教授':'S',
+            '木匠':'C','收银员':'C','司机':'D','普通无业':'D',
+            '小偷':'E','混混':'E',
+            '邪教徒':'F','赌徒':'F'
+        };
+        const powers = ['火系','治愈系','空间系','防御系','植物系','金属系','精神系','雷电系'];
+
+        // 职业风险表（死亡）
+        const jobRisk = {
+            '教师':0.3, '木匠':0.3, '收银员':0.25, '司机':0.2, '普通无业':0.2,
+            '医生':0.15, '厨师':0.15, '园丁':0.15, '高级厨师':0.1, '资深园丁':0.1, '园艺大师':0.05,
+            '机械师':0.12, '高级机械师':0.08, '机械大师':0.03,
+            '主任医师':0.05, '神医':0.02,
+            '教师':0.2, '高级教师':0.1, '教授':0.05,
+            '佣兵':0.05, '前军人':0.05, '兵王':0.03,
+            '小偷':0.1, '混混':0.1, '邪教徒':0.2, '赌徒':0.15,
+            '异能者':0.02
+        };
+        // 受伤风险表
+        const jobInjury = {
+            '教师':0.15, '木匠':0.15, '收银员':0.12, '司机':0.12, '普通无业':0.12,
+            '医生':0.12, '厨师':0.12, '园丁':0.12, '高级厨师':0.1, '资深园丁':0.1, '园艺大师':0.08,
+            '机械师':0.1, '高级机械师':0.08, '机械大师':0.05,
+            '主任医师':0.08, '神医':0.05,
+            '教师':0.12, '高级教师':0.1, '教授':0.05,
+            '佣兵':0.08, '前军人':0.08, '兵王':0.05,
+            '小偷':0.15, '混混':0.15, '邪教徒':0.18, '赌徒':0.18,
+            '异能者':0.05
+        };
+        const jobFactor = {
+            '佣兵':1.5, '前军人':1.5, '兵王':1.8,
+            '医生':1.2, '厨师':1.2, '园丁':1.2, '高级厨师':1.4, '资深园丁':1.4, '园艺大师':1.6,
+            '机械师':1.2, '高级机械师':1.4, '机械大师':1.6,
+            '主任医师':1.5, '神医':1.8,
+            '教师':1.1, '高级教师':1.3, '教授':1.5,
+            '小偷':0.8, '混混':0.8, '邪教徒':0.7, '赌徒':0.7,
+            '木匠':1.0, '收银员':0.9, '司机':1.0, '普通无业':1.0
+        };
+        const ratingFactor = { 'S':2.0, 'A':1.6, 'B':1.3, 'C':1.1, 'D':1.0, 'E':0.9, 'F':0.7 };
+
+        function getPowerFactor(power, level) {
+            if (!power) return 1.0;
+            let base = { '空间系':1.8, '火系':1.5, '雷电系':1.5, '植物系':1.3, '治愈系':1.2, '防御系':1.1, '精神系':1.4 }[power] || 1.0;
+            return base * getPowerFactorByLevel(level);
+        }
+
+        function getJobFactorWithLevel(tenant) {
+            let base = jobFactor[tenant.job] || 1.0;
+            let levelBonus = 1 + (tenant.profLevel - 1) * 0.1;
+            return base * levelBonus;
+        }
+
+        function getJobRiskWithLevel(tenant) {
+            let base = jobRisk[tenant.job] || 0.15;
+            let levelReduction = (tenant.profLevel - 1) * 0.05;
+            return Math.max(0, base - levelReduction);
+        }
+
+        // 名声等级
+        function updateReputationLevel() {
+            if (game.reputation <= 500) game.reputationLevel = 1, game.reputationTitle = '无名小卒';
+            else if (game.reputation <= 1500) game.reputationLevel = 2, game.reputationTitle = '小有名气';
+            else if (game.reputation <= 3000) game.reputationLevel = 3, game.reputationTitle = '口碑相传';
+            else if (game.reputation <= 5000) game.reputationLevel = 4, game.reputationTitle = '末世名宿';
+            else if (game.reputation <= 7000) game.reputationLevel = 5, game.reputationTitle = '希望灯塔';
+            else if (game.reputation <= 9000) game.reputationLevel = 6, game.reputationTitle = '人类堡垒';
+            else game.reputationLevel = 7, game.reputationTitle = '传奇圣地';
+            game.reputation = Math.max(0, Math.min(10000, game.reputation));
+        }
+
+        // 每日名声计算（完整版）
+        function calcDailyReputation() {
+            // 房间评分总和（装修倍率 ×10，上限50分/间）
+            let roomScore = 0;
+            let totalBeds = 0;
+            let occupiedBeds = 0;
+            for (let id in game.rooms) {
+                let r = game.rooms[id];
+                if (!r.built) continue;
+                totalBeds += r.beds.length;
+                occupiedBeds += r.beds.filter(b => b !== null).length;
+                // 装修总倍率（小数）
+                let rentMultSum = r.upgrades.reduce((sum, upId) => {
+                    let up = game.upgrades.find(u => u.id === upId);
+                    return sum + (up ? up.rentMult : 0);
+                }, 0);
+                // 得分 = floor(倍率百分比 * 10) 即 floor(rentMultSum * 1000)
+                let score = Math.floor(rentMultSum * 1000);
+                if (score > 50) score = 50; // 上限50分
+                roomScore += score;
+            }
+            let gain = Math.floor(roomScore * 0.5);
+
+            // 入住率加成
+            let occupancy = totalBeds > 0 ? occupiedBeds / totalBeds : 0;
+            if (occupancy < 0.5) {
+                gain += 0;
+            } else if (occupancy < 0.8) {
+                gain += 10;
+            } else if (occupancy < 1.0) {
+                gain += 30;
+            } else {
+                gain += 50;
+            }
+
+            // 设施加成（已建造的设施有分数）
+            for (let facKey in game.facilities) {
+                let f = game.facilities[facKey];
+                if (f.built) {
+                    gain += f.score || 0;
+                }
+            }
+
+            // 负面事件惩罚
+            if (game.negativeReputation) {
+                gain -= game.negativeReputation;
+            }
+
+            // 衰减：基础10 + 每10间房额外2
+            let roomCount = 0;
+            for (let id in game.rooms) if (game.rooms[id].built) roomCount++;
+            let decay = 10 + Math.floor(roomCount / 10) * 2;
+            game.dailyReputationLoss = decay;
+
+            // 计算净增益
+            let netGain = gain - decay;
+            // 保底：每天至少增加5点名声（可自行调整数值）
+            if (netGain < 5) netGain = 5;
+            return netGain;
+
+        }
+
+        function getRatingWeights() {
+            const lv = game.reputationLevel;
+            if (lv === 1) return [20, 30, 40, 10, 0, 0, 0];
+            if (lv === 2) return [40, 30, 20, 8, 2, 0, 0];
+            if (lv === 3) return [20, 20, 30, 20, 8, 2, 0];
+            if (lv === 4) return [5, 10, 30, 30, 20, 5, 0];
+            if (lv === 5) return [0, 5, 20, 30, 30, 15, 0];
+            if (lv === 6) return [0, 0, 10, 20, 35, 30, 5];
+            if (lv === 7) return [0, 0, 5, 10, 25, 40, 20];
+        }
+
+        function getRandomJobByRating(rating) {
+            const jobs = Object.keys(jobRatings).filter(job => jobRatings[job] === rating);
+            return jobs.length ? jobs[Math.floor(Math.random() * jobs.length)] : '普通无业';
+        }
+
+        function generateApplicants(count) {
+            const names = ['老陈','阿刃','小晚','老钱','林老师','老周','汗叔','小苗','扳手张','李医生','王铁匠','赵猎人'];
+            const weights = getRatingWeights();
+            const ratingList = ['F','E','D','C','B','A','S'];
+            let apps = [];
+            for (let i = 0; i < count; i++) {
+                let totalWeight = weights.reduce((a,b)=>a+b,0);
+                let rand = Math.random() * totalWeight;
+                let cumulative = 0;
+                let selectedRating = 'D';
+                for (let j = 0; j < weights.length; j++) {
+                    cumulative += weights[j];
+                    if (rand < cumulative) { selectedRating = ratingList[j]; break; }
+                }
+                let job = getRandomJobByRating(selectedRating);
+                let name = names[Math.floor(Math.random() * names.length)] + (Math.floor(Math.random() * 10) + 1);
+                let power = null, powerLevel = 0;
+                if (selectedRating === 'S' || selectedRating === 'A') {
+                    let baseChance = 0.3;
+                    if (game.reputationLevel <= 3) baseChance = 0.15;
+                    else if (game.reputationLevel >= 6) baseChance = 0.45;
+                    if (selectedRating === 'S' && game.reputationLevel >= 6) baseChance = 1.0;
+                    if (Math.random() < baseChance) {
+                        power = powers[Math.floor(Math.random() * powers.length)];
+                        powerLevel = 1;
+                    }
+                }
+                let moneyMin = 3000, moneyMax = 5000;
+                if (game.reputationLevel >= 4) { moneyMin = 5000; moneyMax = 8000; }
+                if (game.reputationLevel >= 7) { moneyMin = 8000; moneyMax = 15000; }
+                let money = moneyMin + Math.floor(Math.random() * (moneyMax - moneyMin));
+                apps.push({
+                    id: 'app_' + Date.now() + i + Math.random(),
+                    name, job, rating: selectedRating, money, criminal: (selectedRating === 'F' || selectedRating === 'E'),
+                    power, hp: 100, hunger: 100, injured: false, exp: 0, profLevel: 1, powerLevel,
+                    // 新增装备属性
+                    equipment: {
+                        armor: null,
+                        weapon: null,
+                        tool: null,
+                        special: null
+                    }
+                });
+            }
+            return apps;
+        }
+
+        function checkProfUpgrade(tenant) {
+            if (!tenant) return;
+            let current = tenant.profLevel || 1;
+            let next = current + 1;
+            if (next > 3) return;
+            let needed = profExpNeeded[next - 1];
+            if (tenant.exp >= needed) {
+                tenant.profLevel = next;
+                // 职业名称变化
+                if (tenant.job === '厨师' && next === 2) tenant.job = '高级厨师';
+                else if (tenant.job === '厨师' && next === 3) tenant.job = '厨神';
+                else if (tenant.job === '高级厨师' && next === 3) tenant.job = '厨神';
+                else if (tenant.job === '园丁' && next === 2) tenant.job = '资深园丁';
+                else if (tenant.job === '园丁' && next === 3) tenant.job = '园艺大师';
+                else if (tenant.job === '资深园丁' && next === 3) tenant.job = '园艺大师';
+                else if (tenant.job === '机械师' && next === 2) tenant.job = '高级机械师';
+                else if (tenant.job === '机械师' && next === 3) tenant.job = '机械大师';
+                else if (tenant.job === '高级机械师' && next === 3) tenant.job = '机械大师';
+                else if (tenant.job === '医生' && next === 2) tenant.job = '主任医师';
+                else if (tenant.job === '医生' && next === 3) tenant.job = '神医';
+                else if (tenant.job === '主任医师' && next === 3) tenant.job = '神医';
+                else if (tenant.job === '教师' && next === 2) tenant.job = '高级教师';
+                else if (tenant.job === '教师' && next === 3) tenant.job = '教授';
+                else if (tenant.job === '高级教师' && next === 3) tenant.job = '教授';
+                alert(`${tenant.name} 职业等级提升至 Lv.${next}！`);
+            }
+        }
+
+        function addExp(tenant, amount) {
+            if (!tenant) return;
+            tenant.exp = (tenant.exp || 0) + amount;
+            checkProfUpgrade(tenant);
+        }
+
+        // 判断租客是否被雇佣
+        function isTenantEmployed(tenantId) {
+            for (let facKey in game.facilities) {
+                if (game.facilities[facKey].employee === tenantId) return true;
+            }
+            return false;
+        }
+
+        // 每日菜地生长
+        function dailyGarden() {
+            for (let facKey of ['garden', 'garden2']) {
+                let garden = game.facilities[facKey];
+                if (garden && garden.built) {
+                    garden.plots.forEach(p => { if (p.seed && p.daysLeft > 0) p.daysLeft--; });
+                }
+            }
+        }
+
+        // 每日磨损
+        function dailyWear() {
+            for (let facKey in game.facilities) {
+                let fac = game.facilities[facKey];
+                if (fac.built && fac.hasOwnProperty('wear')) {
+                    if (Math.random() < 0.02) {
+                        fac.wear = (fac.wear || 0) + 1;
+                    }
+                }
+            }
+        }
+
+        // 每日饥饿
+        function dailyHunger() {
+            for (let rid in game.rooms) {
+                let r = game.rooms[rid];
+                if (!r.built) continue;
+                r.beds.forEach(t => {
+                    if (t) {
+                        t.hunger = Math.max(0, t.hunger - 20);
+                        if (t.hunger <= 0) {
+                            t.hp = Math.max(0, t.hp - 10);
+                            t.hunger = 0;
+                        }
+                    }
+                });
+            }
+        }
+
+        // 每日市场价格波动
+        function updateMarketPrices() {
+            for (let item in game.market) {
+                let m = game.market[item];
+                if (m.range > 0) {
+                    let change = Math.floor(Math.random() * (m.range * 2 + 1)) - m.range;
+                    let newPrice = m.base + change;
+                    newPrice = Math.max(m.base * 0.5, Math.min(m.base * 2, newPrice));
+                    m.current = Math.round(newPrice);
+                }
+            }
+            for (let item in game.tradeVolume) {
+                if (game.market[item]) {
+                    let vol = game.tradeVolume[item];
+                    let adjust = Math.floor(vol / 10) * 0.01 * game.market[item].base;
+                    game.market[item].current = Math.round(game.market[item].current + adjust);
+                    game.market[item].current = Math.max(game.market[item].base * 0.5, Math.min(game.market[item].base * 2, game.market[item].current));
+                }
+            }
+            game.tradeVolume = {};
+        }
+
+        // 计算房间租金（加法叠加）
+        function calcRoomRent(room) {
+            let totalBonus = 0;
+            room.upgrades.forEach(upId => {
+                let up = game.upgrades.find(u => u.id === upId);
+                if (up) totalBonus += up.rentMult;
+            });
+            let mult = 1 + totalBonus;
+            let occupied = room.beds.filter(b => b !== null).length;
+            return occupied ? Math.floor(room.baseRent * occupied * mult) : 0;
+        }
+
+        // 更新玩家等级
+        function updateLevel() {
+            const levelMap = [
+                { need:0, title:'新手房东' },
+                { need:3, title:'入门房东' },
+                { need:6, title:'进阶房东' },
+                { need:10, title:'熟练房东' },
+                { need:15, title:'资深房东' },
+                { need:20, title:'精英房东' },
+                { need:25, title:'专家房东' },
+                { need:30, title:'大师房东' },
+                { need:35, title:'金牌房东' },
+                { need:40, title:'区域房东' },
+                { need:45, title:'城市房东' },
+                { need:50, title:'枢纽房东' },
+                { need:55, title:'霸主房东' },
+                { need:60, title:'末世房东' },
+                { need:70, title:'包租女皇' }
+            ];
+            for (let i = levelMap.length - 1; i >= 0; i--) {
+                if (game.totalRented >= levelMap[i].need) {
+                    game.level = i + 1;
+                    game.levelTitle = levelMap[i].title;
+                    break;
+                }
+            }
+        }
+
+        // 刷新UI
+        function refreshUI() {
+            // 为所有现有租客补上 equipment 属性（如果没有）
+            for (let rid in game.rooms) {
+                let r = game.rooms[rid];
+                if (!r.built) continue;
+                for (let i = 0; i < r.beds.length; i++) {
+                    let t = r.beds[i];
+                    if (t && !t.equipment) {
+                        t.equipment = { armor: null, weapon: null, tool: null, special: null };
+                    }
+                }
+            }
+            updateLevel();
+            updateReputationLevel();
+            document.getElementById('gameDay').innerText = game.day;
+            document.getElementById('monthLeft').innerText = game.monthLeft;
+            document.getElementById('money').innerText = game.money;
+            document.getElementById('crystal').innerText = game.crystal;
+            document.getElementById('finishedFoodTotal').innerText = Object.values(game.finishedFood).reduce((a,b)=>a+b,0);
+            document.getElementById('medicine').innerText = game.medicine;
+            document.getElementById('wood').innerText = game.wood;
+            document.getElementById('steel').innerText = game.steel;
+            document.getElementById('cement').innerText = game.cement;
+            document.getElementById('rebar').innerText = game.rebar;
+            document.getElementById('concrete').innerText = game.concrete;
+            document.getElementById('parts').innerText = game.parts;
+            document.getElementById('crystalShard').innerText = game.crystalShard;
+            document.getElementById('cloth').innerText = game.cloth;
+            document.getElementById('alcohol').innerText = game.alcohol;
+            document.getElementById('herb').innerText = game.herb;
+            document.getElementById('chemical').innerText = game.chemical;
+            document.getElementById('paper').innerText = game.paper;
+            document.getElementById('ink').innerText = game.ink;
+            document.getElementById('circuit').innerText = game.circuit;
+            document.getElementById('level').innerText = game.level;
+            document.getElementById('levelTitle').innerText = game.levelTitle;
+            document.getElementById('totalRented').innerText = game.totalRented;
+            document.getElementById('tenantCount').innerText = game.applicants.length;
+            document.getElementById('reputationTitle').innerText = game.reputationTitle;
+            document.getElementById('reputationValue').innerText = game.reputation;
+            document.getElementById('reputationFill').style.width = (game.reputation / 100) + '%';
+            let monthBtn = document.getElementById('monthBtn');
+            if (game.monthLeft <= 0) {
+                monthBtn.innerHTML = '<i class="fa-regular fa-calendar-check mr-2"></i>立即月结';
+                monthBtn.classList.remove('bg-yellow-600'); monthBtn.classList.add('bg-green-600');
+            } else {
+                monthBtn.innerHTML = `<i class="fa-regular fa-calendar-check mr-2"></i>月结 (${game.monthLeft}天)`;
+                monthBtn.classList.remove('bg-green-600'); monthBtn.classList.add('bg-yellow-600');
+            }
+            renderRoomList();
+            renderFacility();
+            renderMarket();
+        }
+
+        // 喂食函数（使用选择模态框）
+        function showFeedModal(roomId, bedIdx) {
+            let tenant = game.rooms[roomId].beds[bedIdx];
+            if (!tenant) return;
+            game.feedTenant = tenant;
+            game.feedRoomId = roomId;
+            game.feedBedIdx = bedIdx;
+            
+            // 生成有库存的食物列表
+            let listDiv = document.getElementById('feedFoodList');
+            let html = '';
+            finishedFoodList.forEach(food => {
+                if (game.finishedFood[food.id] > 0) {
+                    html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                        <span>${food.name} x${game.finishedFood[food.id]}</span>
+                        <button class="bg-green-600 px-2 py-1 rounded text-xs feed-exec" data-food="${food.id}">喂食</button>
+                    </div>`;
+                }
+            });
+            if (html === '') html = '<p class="text-gray-400">没有可用的成品食物</p>';
+            listDiv.innerHTML = html;
+            document.getElementById('feedModal').classList.remove('hidden');
+        }
+
+        // 执行喂食
+        function feedTenant(foodId) {
+            if (!game.feedTenant) return;
+            if (game.finishedFood[foodId] <= 0) {
+                alert('食物不足');
+                return;
+            }
+            game.finishedFood[foodId]--;
+            game.feedTenant.hunger = Math.min(100, game.feedTenant.hunger + 30);
+            game.feedTenant.hp = Math.min(100, game.feedTenant.hp + 5);
+            document.getElementById('feedModal').classList.add('hidden');
+            game.feedTenant = null;
+            refreshUI();
+        }
+
+        // 渲染房间列表（含派遣按钮禁用）
+        function renderRoomList() {
+            let html = '';
+            for (let id in game.rooms) {
+                let r = game.rooms[id];
+                if (!r.built && game.level < r.unlockLevel) continue;
+                let bedsHtml = '';
+                for (let i = 0; i < r.beds.length; i++) {
+                    let t = r.beds[i];
+                    let dispatchedKey = `${id}-${i}`;
+                    let isDispatched = game.dispatched[dispatchedKey];
+                    let isEmployed = t ? isTenantEmployed(t.id) : false;
+                    if (t) {
+                        let hpPercent = (t.hp / 100) * 100;
+                        let hungerPercent = (t.hunger / 100) * 100;
+                        let expPercent = (t.exp % 100) / 100 * 100;
+                        bedsHtml += `<div class="flex items-center justify-between text-xs border-b border-gray-600 py-1">
+                            <div class="flex-1">
+                                <span>床位${i+1}: ${t.name} (${t.rating}) Lv.${t.profLevel} ${t.power?'⚡'+t.power+' Lv.'+t.powerLevel:''} 💰${t.money}</span>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span>❤️</span><div class="hp-bar"><div class="hp-fill" style="width:${hpPercent}%"></div></div>
+                                    <span>🍗</span><div class="hunger-bar"><div class="hunger-fill" style="width:${hungerPercent}%"></div></div>
+                                    <div class="exp-bar"><div class="exp-fill" style="width:${expPercent}%"></div></div>
+                                </div>
+                            </div>
+                            <div class="flex gap-1 ml-2">
+                                ${(!isDispatched && !isEmployed) ? 
+                                    `<button class="bg-blue-500 hover:bg-blue-600 px-1 py-0.5 rounded text-white dispatch-btn" data-room="${id}" data-bed="${i}">派遣</button>` : 
+                                    (isEmployed ? `<span class="dispatched-tag">雇员</span>` : (isDispatched ? `<span class="dispatched-tag">已派遣</span>` : ''))}
+                                <button class="bg-green-700 hover:bg-green-800 px-1 py-0.5 rounded text-white feed-btn" data-room="${id}" data-bed="${i}">喂食</button>
+                                ${t.power ? `<button class="bg-purple-700 hover:bg-purple-800 px-1 py-0.5 rounded text-white power-upgrade-btn" data-room="${id}" data-bed="${i}">异能↑</button>` : ''}
+                                <button class="bg-amber-700 hover:bg-amber-800 px-1 py-0.5 rounded text-white equip-btn" data-room="${id}" data-bed="${i}">装备</button>
+                                <button class="bg-red-700 hover:bg-red-800 px-1 py-0.5 rounded text-white evict-btn" data-room="${id}" data-bed="${i}">劝退</button>
+                            </div>
+                        </div>`;
+                    } else {
+                        bedsHtml += `<div class="text-xs text-gray-500">床位${i+1}: 空</div>`;
+                    }
+                }
+                let rent = r.built ? calcRoomRent(r) : 0;
+                html += `<div class="bg-gray-700 rounded-lg p-3 relative">
+                    ${!r.built ? `<div class="lock-layer">可建造</div>` : ''}
+                    <div class="flex justify-between items-center">
+                        <h3 class="font-bold">${r.name}</h3>
+                        ${r.built ? `<button class="text-sm bg-blue-600 px-2 py-1 rounded room-decor" data-room="${id}">装修</button>` : ''}
+                    </div>
+                    <div class="text-sm mt-1 space-y-1">${bedsHtml || '无租客'}</div>
+                    ${r.built ? `<div class="mt-1 text-yellow-400">月租: ${rent}🪙</div>` : ''}
+                </div>`;
+            }
+            document.getElementById('roomList').innerHTML = html;
+
+            // 绑定事件
+            document.querySelectorAll('.dispatch-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let roomId = this.dataset.room, bedIdx = parseInt(this.dataset.bed);
+                    let key = `${roomId}-${bedIdx}`;
+                    if (game.dispatched[key]) return;
+                    game.dispatched[key] = true;
+                    alert('派遣成功，将在下一天返回');
+                    refreshUI();
+                });
+            });
+            document.querySelectorAll('.feed-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let roomId = this.dataset.room, bedIdx = parseInt(this.dataset.bed);
+                    showFeedModal(roomId, bedIdx);
+                });
+            });
+            document.querySelectorAll('.power-upgrade-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let roomId = this.dataset.room, bedIdx = parseInt(this.dataset.bed);
+                    let tenant = game.rooms[roomId].beds[bedIdx];
+                    if (!tenant || !tenant.power) return;
+                    game.selectedPowerTenant = tenant;
+                    document.getElementById('powerTenantInfo').innerText = `${tenant.name} 异能: ${tenant.power}`;
+                    document.getElementById('currentPowerLevel').innerText = tenant.powerLevel || 1;
+                    let cost = 1 + (tenant.powerLevel || 1);
+                    document.getElementById('powerUpgradeCost').innerText = cost;
+                    document.getElementById('powerUpgradeModal').classList.remove('hidden');
+                });
+            });
+            document.querySelectorAll('.evict-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let roomId = this.dataset.room, bedIdx = parseInt(this.dataset.bed);
+                    let room = game.rooms[roomId];
+                    let tenant = room.beds[bedIdx];
+                    if (!tenant) return;
+                    if (isTenantEmployed(tenant.id)) { alert('该租客是设施雇员，无法劝退'); return; }
+                    let mult = 1.0;
+                    room.upgrades.forEach(upId => { let up = game.upgrades.find(u=>u.id===upId); if(up) mult*=(1+up.rentMult); });
+                    let penalty = Math.floor(room.baseRent * mult * 2);
+                    if (game.money < penalty) { alert(`资金不足，需${penalty}🪙`); return; }
+                    if (confirm(`劝退需支付${penalty}🪙，确定？`)) {
+                        game.money -= penalty;
+                        room.beds[bedIdx] = null;
+                        refreshUI();
+                    }
+                });
+            });
+            document.querySelectorAll('.room-decor').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let roomId = this.dataset.room;
+                    openDecorModal(roomId);
+                });
+            });
+            // 装备按钮事件
+            document.querySelectorAll('.equip-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let roomId = this.dataset.room, bedIdx = parseInt(this.dataset.bed);
+                    let tenant = game.rooms[roomId].beds[bedIdx];
+                    showEquipModal(tenant);
+                });
+            });
+        }
+
+        // 打开装修面板
+        function openDecorModal(roomId) {
+            let room = game.rooms[roomId];
+            document.getElementById('decorModalTitle').innerText = room.name + ' 装修';
+            let content = document.getElementById('decorModalContent');
+            let html = '';
+            let available = game.upgrades.filter(u => u.applyTo.includes(room.type) && game.level >= u.levelReq);
+            available.forEach(up => {
+                let owned = room.upgrades.includes(up.id);
+                let canBuy = game.money >= up.cost && game.crystal >= (up.crystalCost || 0);
+                html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded mb-2">
+                    <div>
+                        <div class="font-bold text-xs">${up.name}</div>
+                        <div class="text-[10px] text-gray-300">+${Math.round(up.rentMult*100)}%租金</div>
+                        <div class="text-[10px]">🪙${up.cost} ${up.crystalCost ? '💎'+up.crystalCost : ''}</div>
+                    </div>
+                    ${owned ? '<span class="text-green-400 text-xs">已安装</span>' : 
+                        `<button class="bg-green-600 px-2 py-1 rounded text-xs ${canBuy ? '' : 'opacity-50'}" data-room="${roomId}" data-upid="${up.id}" ${!canBuy ? 'disabled' : ''}>安装</button>`}
+                </div>`;
+            });
+            content.innerHTML = html;
+            document.getElementById('decorModal').classList.remove('hidden');
+
+            document.querySelectorAll('[data-upid]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let rid = this.dataset.room;
+                    let upid = this.dataset.upid;
+                    let room = game.rooms[rid];
+                    let up = game.upgrades.find(u => u.id === upid);
+                    if (!room || !up) return;
+                    if (room.upgrades.includes(upid)) {
+                        alert('已经安装过了');
+                        return;
+                    }
+                    if (game.money < up.cost) {
+                        alert('金币不足');
+                        return;
+                    }
+                    if (up.crystalCost && game.crystal < up.crystalCost) {
+                        alert('晶核不足');
+                        return;
+                    }
+                    game.money -= up.cost;
+                    if (up.crystalCost) game.crystal -= up.crystalCost;
+                    room.upgrades.push(upid);
+                    refreshUI();
+                    openDecorModal(rid);
+                });
+            });
+        }
+
+        // ==== 新派遣系统核心函数（对半分配）====
+        function processDispatch() {
+            let results = [];
+            let deathCount = 0;
+            for (let key in game.dispatched) {
+                if (!game.dispatched[key]) continue;
+                let [roomId, bedIdx] = key.split('-');
+                bedIdx = parseInt(bedIdx);
+                let room = game.rooms[roomId];
+                if (!room || !room.built) continue;
+                let tenant = room.beds[bedIdx];
+                if (!tenant) continue;
+
+                // 基础收益根据玩家等级
+                let baseMoney = 0, baseItemCount = 0, specialChance = 0;
+                if (game.level <=5) {
+                    baseMoney = 100 + Math.floor(Math.random()*201);
+                    baseItemCount = 1 + Math.floor(Math.random()*3);
+                    specialChance = 0.005;
+                } else if (game.level <=10) {
+                    baseMoney = 200 + Math.floor(Math.random()*401);
+                    baseItemCount = 2 + Math.floor(Math.random()*4);
+                    specialChance = 0.01;
+                } else {
+                    baseMoney = 300 + Math.floor(Math.random()*701);
+                    baseItemCount = 3 + Math.floor(Math.random()*6);
+                    specialChance = 0.02;
+                }
+
+                // 装备加成
+                let equipmentMult = 1.0;
+                let equipmentRiskReduction = 0;
+                let equipmentInjuryReduction = 0;
+                if (tenant.equipment) {
+                    if (tenant.equipment.armor === 'armor') {
+                        equipmentRiskReduction += 0.15; // 死亡风险-15%
+                    }
+                    if (tenant.equipment.weapon === 'knife') {
+                        equipmentMult += 0.2; // 战斗收益+20%
+                    }
+                    if (tenant.equipment.tool === 'shovel') {
+                        equipmentMult += 0.1; // 采集收益+10%
+                    }
+                    if (tenant.equipment.tool === 'flashlight') {
+                        equipmentInjuryReduction += 0.05; // 受伤风险-5%
+                    }
+                }
+
+                // 计算总倍率
+                let jobMult = getJobFactorWithLevel(tenant) * equipmentMult;
+                let ratingMult = ratingFactor[tenant.rating] || 1.0;
+                let powerMult = tenant.power ? getPowerFactor(tenant.power, tenant.powerLevel || 1) : 1.0;
+                if (tenant.equipment && tenant.equipment.special === 'amplifier' && tenant.power) {
+                    powerMult += 0.3; // 异能增幅器额外加成
+                }
+                let totalMult = jobMult * ratingMult * powerMult;
+
+                // 死亡判定（减去装备减免）
+                let riskBase = getJobRiskWithLevel(tenant) - equipmentRiskReduction;
+                riskBase = Math.max(0, riskBase);
+                if (tenant.power) riskBase *= 0.5;
+                if (Math.random() < riskBase) {
+                    room.beds[bedIdx] = null;
+                    results.push(`💀 ${tenant.name} 在外出中不幸死亡！`);
+                    deathCount++;
+                    delete game.dispatched[key];
+                    continue;
+                }
+
+                // 受伤判定（减去装备减免）
+                let injuryBase = jobInjury[tenant.job] || 0.1;
+                injuryBase -= equipmentInjuryReduction;
+                if (tenant.job === '佣兵' || tenant.job === '前军人' || tenant.job === '兵王') injuryBase -= 0.05;
+                if (tenant.power) injuryBase -= 0.03;
+                injuryBase = Math.max(0, injuryBase - (tenant.profLevel-1)*0.01);
+                let injured = false;
+                if (Math.random() < injuryBase) {
+                    injured = true;
+                    if (game.medicine >= 1) {
+                        game.medicine -= 1;
+                        baseMoney = Math.floor(baseMoney * 0.5);
+                        baseItemCount = Math.floor(baseItemCount * 0.5);
+                        results.push(`🩹 ${tenant.name} 受伤，消耗1医疗包，收益减半。`);
+                    } else {
+                        tenant.injured = true;
+                        baseMoney = 0;
+                        baseItemCount = 0;
+                        results.push(`⚠️ ${tenant.name} 受伤且无医疗包，将影响下月租金。`);
+                    }
+                }
+
+                // 最终金币收益（对半分）
+                let totalMoney = Math.floor(baseMoney * totalMult);
+                let playerMoney = Math.floor(totalMoney / 2);
+                let tenantMoney = totalMoney - playerMoney;
+
+                // 物品获取（每个物品独立判定，共 baseItemCount 次）
+                let itemsGained = {};
+                let itemCategories = [
+                    { name: '食材', weight: 40, items: ['potato','green','tomato','corn','meatCan','fruit'] },
+                    { name: '建材', weight: 25, items: ['wood','steel','parts','electronics','cement'] },
+                    { name: '成品食物', weight: 10, items: ['potatoMush','greenSoup','tomatoEgg','cornSoup','meatStew','fruitPlate','medMeal','energyBar','powerPotion'] },
+                    { name: '种子', weight: 8, items: ['potato','green','tomato','corn','fruit'] },
+                    { name: '药品', weight: 7, items: ['medicine','antiseptic'] },
+                    { name: '高级材料', weight: 5, items: ['chemical','circuit','crystalShard'] },
+                    { name: '晶核', weight: 0.5, items: ['crystal'] },
+                    { name: '稀有装备', weight: 0.5, items: ['armor','knife','amplifier','shovel','flashlight'] }
+                ];
+                let totalWeight = 40+25+10+8+7+5+0.5+0.5;
+                for (let i = 0; i < baseItemCount; i++) {
+                    let rand = Math.random() * totalWeight;
+                    let cum = 0;
+                    let chosenCat = null;
+                    for (let cat of itemCategories) {
+                        cum += cat.weight;
+                        if (rand < cum) { chosenCat = cat; break; }
+                    }
+                    if (chosenCat) {
+                        let item = chosenCat.items[Math.floor(Math.random() * chosenCat.items.length)];
+                        if (chosenCat.name === '种子') {
+                            game.seeds[item] = (game.seeds[item] || 0) + 1;
+                            itemsGained[`种子_${itemNameMap[item] || item}`] = (itemsGained[`种子_${itemNameMap[item] || item}`] || 0) + 1;
+                        } else if (chosenCat.name === '晶核') {
+                            game.crystal += 1;
+                            itemsGained['晶核'] = (itemsGained['晶核'] || 0) + 1;
+                        } else if (chosenCat.name === '稀有装备') {
+                            game[item] = (game[item] || 0) + 1;
+                            itemsGained[itemNameMap[item] || item] = (itemsGained[itemNameMap[item] || item] || 0) + 1;
+                        } else {
+                            if (chosenCat.name === '食材') {
+                                game.food[item] = (game.food[item] || 0) + 1;
+                            } else if (chosenCat.name === '建材') {
+                                game[item] = (game[item] || 0) + 1;
+                            } else if (chosenCat.name === '成品食物') {
+                                game.finishedFood[item] = (game.finishedFood[item] || 0) + 1;
+                            } else if (chosenCat.name === '药品') {
+                                game.medicine += 1;
+                            } else if (chosenCat.name === '高级材料') {
+                                game[item] = (game[item] || 0) + 1;
+                            }
+                            itemsGained[itemNameMap[item] || item] = (itemsGained[itemNameMap[item] || item] || 0) + 1;
+                        }
+                    }
+                }
+
+                // 分配金币
+                game.money += playerMoney;
+                tenant.money += tenantMoney;
+
+                // 经验
+                let expGain = 5 + Math.floor(Math.random() * 10);
+                addExp(tenant, expGain);
+
+                // 构建消息
+                let msg = `${tenant.name} 带回 ${playerMoney}🪙 (玩家) + ${tenantMoney}🪙 (租客)`;
+                for (let it in itemsGained) {
+                    msg += `, ${it} x${itemsGained[it]}`;
+                }
+                msg += `, 经验 +${expGain}`;
+                if (injured && game.medicine >= 0) msg += ` (受伤)`;
+                results.push(msg);
+                delete game.dispatched[key];
+            }
+            if (results.length > 0) {
+                alert('派遣收获：\n' + results.join('\n'));
+            }
+            if (deathCount > 0) {
+                if (!game.negativeReputation) game.negativeReputation = 0;
+                game.negativeReputation += deathCount * 5;
+            }
+        }
+
+        // 种植函数
+        function plantSeed(garden, plotIndex, seedType) {
+            if (!garden.built) return;
+            let plot = garden.plots[plotIndex];
+            if (plot.seed) {
+                alert('该种植位已有作物');
+                return;
+            }
+            if (game.seeds[seedType] <= 0) {
+                alert('种子不足');
+                return;
+            }
+            // 检查种子是否适合该菜地
+            let isAdvanced = (seedType === 'tomato' || seedType === 'corn' || seedType === 'fruit');
+            if (isAdvanced && !garden.advanced) {
+                alert('该种子需要高级菜地');
+                return;
+            }
+            game.seeds[seedType]--;
+            plot.seed = seedType;
+            // 生长周期
+            if (seedType === 'fruit') plot.daysLeft = 4;
+            else if (isAdvanced) plot.daysLeft = 3;
+            else plot.daysLeft = 2;
+            refreshUI();
+        }
+
+        // 收获函数
+        function harvest(garden, plotIndex) {
+            if (!garden.built) return;
+            let plot = garden.plots[plotIndex];
+            if (!plot.seed || plot.daysLeft > 0) {
+                alert('作物尚未成熟');
+                return;
+            }
+            let seedType = plot.seed;
+            // 获取园丁
+            let gardener = null;
+            if (garden.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === garden.employee) {
+                            gardener = r.beds[i];
+                            break;
+                        }
+                    }
+                }
+            }
+            // 基础成功率
+            let baseSuccess = 0.9;
+            let gardenerBonus = 0;
+            if (gardener) {
+                if (gardener.job.includes('园艺大师')) gardenerBonus = 0.12;
+                else if (gardener.job.includes('资深园丁')) gardenerBonus = 0.08;
+                else if (gardener.job.includes('园丁')) gardenerBonus = 0.05;
+                gardenerBonus += (gardener.profLevel - 1) * 0.02;
+            }
+            let gardenBonus = garden.advanced ? 0.02 : 0;
+            let successRate = Math.min(1, baseSuccess + gardenerBonus + gardenBonus);
+            if (seedType === 'fruit') successRate -= 0.1; // 异能种子成功率降低
+
+            // 基础事故率
+            let baseAccident = garden.advanced ? 0.03 : 0.05;
+            let gardenerReduction = gardener ? ((gardener.rating === 'S' ? 0.03 : gardener.rating === 'A' ? 0.02 : 0.01) + (gardener.profLevel-1)*0.01) : 0;
+            let accidentRate = Math.max(0, baseAccident - gardenerReduction);
+            if (!gardener) accidentRate *= 2;
+
+            let rand = Math.random();
+            if (rand < successRate) {
+                // 成功收获
+                let baseYield = 0;
+                if (seedType === 'potato') baseYield = 1 + Math.floor(Math.random()*3);
+                else if (seedType === 'green') baseYield = 1 + Math.floor(Math.random()*3);
+                else if (seedType === 'tomato') baseYield = 2 + Math.floor(Math.random()*3);
+                else if (seedType === 'corn') baseYield = 2 + Math.floor(Math.random()*3);
+                else if (seedType === 'fruit') baseYield = 1 + Math.floor(Math.random()*2);
+
+                // 园丁加成
+                if (gardener) {
+                    if (gardener.job.includes('园艺大师')) baseYield += 2 + Math.floor(Math.random()*2);
+                    else if (gardener.job.includes('资深园丁')) baseYield += 1 + Math.floor(Math.random()*2);
+                    else if (gardener.job.includes('园丁')) baseYield += Math.floor(Math.random()*2);
+                    baseYield += (gardener.profLevel - 1);
+                }
+
+                // 丰收事件
+                let isHarvestBonus = false;
+                if (gardener && gardener.rating === 'S' && Math.random() < 0.15) {
+                    baseYield *= 2;
+                    isHarvestBonus = true;
+                } else if (Math.random() < 0.05) {
+                    baseYield *= 2;
+                    isHarvestBonus = true;
+                }
+
+                // 稀有种子发现
+                if (garden.advanced && gardener && (gardener.rating === 'A' || gardener.rating === 'S') && Math.random() < 0.01) {
+                    let extraSeed = Math.random() < 0.3 ? 'fruit' : seedType;
+                    game.seeds[extraSeed] = (game.seeds[extraSeed] || 0) + 1;
+                    alert(`在收获时发现了一颗${itemNameMap[extraSeed] || extraSeed}种子！`);
+                }
+
+                // 增加对应食材
+                if (seedType === 'potato') game.food.potato += baseYield;
+                else if (seedType === 'green') game.food.green += baseYield;
+                else if (seedType === 'tomato') game.food.tomato += baseYield;
+                else if (seedType === 'corn') game.food.corn += baseYield;
+                else if (seedType === 'fruit') game.food.fruit += baseYield;
+
+                if (gardener) addExp(gardener, 10);
+                alert(`收获成功！获得 ${baseYield} 个 ${itemNameMap[seedType] || seedType}${isHarvestBonus ? '（丰收）' : ''}`);
+                game.reputation = Math.min(10000, game.reputation + 3);
+            } else {
+                if (Math.random() < accidentRate) {
+                    let r2 = Math.random();
+                    if (r2 < 0.5) {
+                        // 枯萎
+                        alert('作物枯萎，无收获');
+                    } else if (r2 < 0.8) {
+                        // 虫害
+                        plot.daysLeft = 1; // 休整一天
+                        alert('发生虫害，该种植位需休整一天');
+                        game.negativeReputation += 10;
+                    } else {
+                        // 病害
+                        if (game.medicine >= 1) {
+                            game.medicine -= 1;
+                            alert('发生病害，消耗1药品消毒，后续可正常种植');
+                        } else {
+                            alert('发生病害，无药品消毒，该种植位后续成功率降低10%');
+                            // 可添加debuff标记，简化处理
+                        }
+                        game.negativeReputation += 5;
+                    }
+                } else {
+                    // 普通失败
+                    alert('种植失败，无收获');
+                    // 返还一半种子
+                    game.seeds[seedType] = (game.seeds[seedType] || 0) + 1;
+                    alert('返还一颗种子');
+                }
+            }
+            plot.seed = null;
+            plot.daysLeft = 0;
+            refreshUI();
+        }
+        // 工坊制造函数（保持原样）
+        function craft(recipe, isAdvanced) {
+            let workshop = isAdvanced ? game.facilities.workshop2 : game.facilities.workshop;
+            if (!workshop || !workshop.built) {
+                alert('工坊未建造');
+                return;
+            }
+            if (workshop.disabled > 0) {
+                alert(`工坊正在维修中，剩余 ${workshop.disabled} 天`);
+                return;
+            }
+            for (let mat in recipe.materials) {
+                if (game[mat] < recipe.materials[mat]) {
+                    alert(`缺少材料: ${itemNameMap[mat] || mat}`);
+                    return;
+                }
+            }
+            let mechanic = null;
+            if (workshop.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === workshop.employee) {
+                            mechanic = r.beds[i];
+                            break;
+                        }
+                    }
+                }
+            }
+            let baseSuccess = 0.8;
+            let mechanicBonus = 0;
+            if (mechanic) {
+                if (mechanic.job.includes('机械大师')) mechanicBonus = 0.15;
+                else if (mechanic.job.includes('高级机械师')) mechanicBonus = 0.10;
+                else if (mechanic.job.includes('机械师')) mechanicBonus = 0.05;
+                mechanicBonus += (mechanic.profLevel - 1) * 0.03;
+            }
+            let workshopBonus = workshop.advanced ? 0.05 : 0;
+            let difficultyPenalty = (recipe.difficulty || 0) * 0.05;
+            let successRate = Math.min(1, baseSuccess + mechanicBonus + workshopBonus - difficultyPenalty);
+
+            let baseAccident = workshop.advanced ? 0.05 : 0.08;
+            let mechanicReduction = mechanic ? ((mechanic.rating === 'S' ? 0.06 : mechanic.rating === 'A' ? 0.04 : 0.02) + (mechanic.profLevel-1)*0.01) : 0;
+            let accidentRate = Math.max(0, baseAccident - mechanicReduction);
+            if (!mechanic) accidentRate *= 2;
+
+            let rand = Math.random();
+            if (rand < successRate) {
+                for (let mat in recipe.materials) game[mat] -= recipe.materials[mat];
+                if (recipe.id === 'textbook') game.textbook = (game.textbook || 0) + 1;
+                else if (recipe.id === 'advTextbook') game.advTextbook = (game.advTextbook || 0) + 1;
+                else if (recipe.id === 'equipment') game.equipment = (game.equipment || 0) + 1;
+                else if (recipe.id === 'crystalCore') game.crystalCore = (game.crystalCore || 0) + 1;
+                else if (recipe.id === 'armor') game.armor = (game.armor || 0) + 1;
+                else if (recipe.id === 'knife') game.knife = (game.knife || 0) + 1;
+                else if (recipe.id === 'amplifier') game.amplifier = (game.amplifier || 0) + 1;
+                else if (recipe.id === 'shovel') game.shovel = (game.shovel || 0) + 1;
+                else if (recipe.id === 'flashlight') game.flashlight = (game.flashlight || 0) + 1;
+                else game.parts += 1;
+                alert(`制造成功，获得 ${recipe.name}！`);
+                if (mechanic) addExp(mechanic, 15);
+                if (mechanic && mechanic.rating === 'S' && Math.random() < 0.15) {
+                    alert('机械大师额外产出一份！');
+                }
+                if (mechanic && (mechanic.rating === 'A' || mechanic.rating === 'S') && Math.random() < 0.05) {
+                    alert('制造出优质品，效果提升20%！');
+                }
+                game.reputation = Math.min(10000, game.reputation + 5);
+            } else {
+                if (Math.random() < accidentRate) {
+                    let r2 = Math.random();
+                    if (r2 < 0.5) {
+                        alert('材料浪费，无产出');
+                    } else if (r2 < 0.8) {
+                        workshop.disabled = 1;
+                        alert('工具损坏，工坊需维修一天');
+                        game.negativeReputation += 10;
+                    } else if (r2 < 0.95) {
+                        workshop.disabled = 2;
+                        game.wood = Math.max(0, game.wood - 2);
+                        alert('小爆炸，工坊受损，消耗2木材维修，停工2天');
+                        game.negativeReputation += 15;
+                    } else {
+                        if (mechanic) {
+                            mechanic.hp = Math.max(0, mechanic.hp - 20);
+                            mechanic.injured = true;
+                            alert(`机械师 ${mechanic.name} 受伤，HP-20`);
+                        }
+                        game.negativeReputation += 20;
+                    }
+                } else {
+                    alert('制造失败，材料浪费');
+                }
+            }
+            refreshUI();
+        }
+
+        // 厨房制作函数
+        function cook(recipe, isAdvanced) {
+            let kitchen = isAdvanced ? game.facilities.kitchen2 : game.facilities.kitchen;
+            if (!kitchen || !kitchen.built) {
+                alert('厨房未建造');
+                return;
+            }
+            if (kitchen.disabled > 0) {
+                alert(`厨房正在维修中，剩余 ${kitchen.disabled} 天`);
+                return;
+            }
+            for (let ing in recipe.ingredients) {
+                if (game.food[ing] < recipe.ingredients[ing]) {
+                    alert(`缺少食材: ${itemNameMap[ing] || ing}`);
+                    return;
+                }
+            }
+            let chef = null;
+            if (kitchen.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === kitchen.employee) {
+                            chef = r.beds[i];
+                            break;
+                        }
+                    }
+                }
+            }
+            // 基础成功率 90%，厨师加成
+            let baseSuccess = 0.9;
+            let chefBonus = 0;
+            if (chef) {
+                if (chef.job.includes('厨神')) chefBonus = 0.15;
+                else if (chef.job.includes('高级厨师')) chefBonus = 0.10;
+                else if (chef.job.includes('厨师')) chefBonus = 0.05;
+                chefBonus += (chef.profLevel - 1) * 0.02;
+            }
+            let kitchenBonus = kitchen.advanced ? 0.05 : 0;
+            let difficultyPenalty = (recipe.difficulty || 0) * 0.05;
+            let successRate = Math.min(1, baseSuccess + chefBonus + kitchenBonus - difficultyPenalty);
+
+            // 基础事故率：基础厨房5%，进阶厨房3%
+            let baseAccident = kitchen.advanced ? 0.03 : 0.05;
+            let chefReduction = chef ? ((chef.rating === 'S' ? 0.03 : chef.rating === 'A' ? 0.02 : 0.01) + (chef.profLevel-1)*0.01) : 0;
+            let accidentRate = Math.max(0, baseAccident - chefReduction);
+            if (!chef) accidentRate *= 2;
+
+            let rand = Math.random();
+            if (rand < successRate) {
+                // 成功：消耗食材，增加成品
+                for (let ing in recipe.ingredients) game.food[ing] -= recipe.ingredients[ing];
+                game.finishedFood[recipe.id] = (game.finishedFood[recipe.id] || 0) + 1;
+                alert(`制作成功，获得 ${recipe.name}！`);
+                if (chef) addExp(chef, 10);
+                // 完美烹饪（S级厨师概率）
+                if (chef && chef.rating === 'S' && Math.random() < 0.1) {
+                    game.finishedFood[recipe.id] += 1;
+                    alert('完美烹饪！额外获得一份！');
+                }
+                game.reputation = Math.min(10000, game.reputation + 3);
+            } else {
+                if (Math.random() < accidentRate) {
+                    let r2 = Math.random();
+                    if (r2 < 0.5) {
+                        alert('烹饪失败，食材浪费');
+                    } else if (r2 < 0.8) {
+                        kitchen.disabled = 1;
+                        alert('小火灾，厨房需维修一天');
+                        game.negativeReputation += 10;
+                    } else if (r2 < 0.95) {
+                        // 食物中毒
+                        let victims = [];
+                        for (let rid in game.rooms) {
+                            let r = game.rooms[rid];
+                            if (!r.built) continue;
+                            for (let i=0; i<r.beds.length; i++) {
+                                if (r.beds[i]) victims.push(r.beds[i]);
+                            }
+                        }
+                        if (victims.length > 0) {
+                            let victim = victims[Math.floor(Math.random()*victims.length)];
+                            victim.hp = Math.max(0, victim.hp - 20);
+                            victim.injured = true;
+                            alert(`${victim.name} 食物中毒，HP-20`);
+                        }
+                        game.negativeReputation += 10;
+                    } else {
+                        // 爆炸（极低概率）
+                        kitchen.built = false;
+                        kitchen.employee = null;
+                        if (chef) {
+                            chef.hp = Math.max(0, chef.hp - 50);
+                            chef.injured = true;
+                            alert(`厨房爆炸！厨师 ${chef.name} 重伤，厨房损毁需重建`);
+                        } else {
+                            alert('厨房爆炸损毁！');
+                        }
+                        game.negativeReputation += 30;
+                    }
+                } else {
+                    // 普通失败，返还一半食材
+                    for (let ing in recipe.ingredients) {
+                        game.food[ing] += Math.floor(recipe.ingredients[ing] / 2);
+                    }
+                    alert('烧糊了，返还一半食材');
+                }
+            }
+            refreshUI();
+        }
+        // 渲染厨房（完整功能）
+        
+        function renderKitchen() {
+            let kitchen = game.facilities.kitchen2.built ? game.facilities.kitchen2 : game.facilities.kitchen;
+            let content = document.getElementById('facilityContent');
+            if (!kitchen || !kitchen.built) {
+               let target = kitchen === game.facilities.kitchen2 ? 'kitchen2' : 'kitchen';
+               if (game.level < kitchen.levelReq) {
+                  content.innerHTML = `<div class="text-gray-500">${kitchen.name} Lv.${kitchen.levelReq}解锁</div>`;
+               } else {
+                  content.innerHTML = `<div class="flex justify-between items-center"><span>${kitchen.name}</span><button class="bg-green-600 px-3 py-1 rounded build-facility" data-fac="${target}">解锁 ${kitchen.cost}🪙</button></div>`;
+                }
+                return;
+                }
+    let chefName = '无';
+    if (kitchen.employee) {
+        for (let rid in game.rooms) {
+            let r = game.rooms[rid];
+            if (!r.built) continue;
+            for (let i=0; i<r.beds.length; i++) {
+                if (r.beds[i] && r.beds[i].id === kitchen.employee) {
+                    chefName = r.beds[i].name + ' Lv.' + r.beds[i].profLevel;
+                    break;
+                }
+            }
+        }
+    }
+    let html = `<div><h3 class="font-bold">${kitchen.name}</h3>`;
+    html += `<p class="text-sm">厨师: ${chefName} 维护费 ${kitchen.maint}/月 磨损度: ${kitchen.wear || 0}</p>`;
+
+    // 可指派的厨师列表
+    let chefs = [];
+    for (let rid in game.rooms) {
+        let r = game.rooms[rid];
+        if (!r.built) continue;
+        for (let i=0; i<r.beds.length; i++) {
+            let t = r.beds[i];
+            if (t && (t.job.includes('厨师') || t.job.includes('高级厨师') || t.job.includes('厨神'))) {
+                chefs.push({ tenant: t, roomId: rid, bedIdx: i });
+            }
+        }
+    }
+    if (chefs.length && !kitchen.employee) {
+        html += `<div class="mt-2"><select id="chefSelect" class="bg-gray-700 text-white p-1 text-sm">`;
+        chefs.forEach(c => html += `<option value="${c.tenant.id}|${c.roomId}|${c.bedIdx}">${c.tenant.name} Lv.${c.tenant.profLevel}</option>`);
+        html += `</select><button id="assignChefBtn" class="bg-blue-600 px-2 py-1 rounded text-sm ml-2">指派</button></div>`;
+    } else if (kitchen.employee) {
+        html += `<button id="unassignChefBtn" class="bg-red-600 px-2 py-1 rounded text-sm mt-2">解雇厨师</button>`;
+    }
+
+    // 可制作食谱
+    let recipes = kitchen.advanced ? kitchenRecipes.advanced : kitchenRecipes.basic;
+    html += `<div class="mt-3"><h4 class="font-bold text-sm">可制作食物</h4>`;
+    recipes.forEach(r => {
+        let canMake = true;
+        for (let ing in r.ingredients) {
+            if (game.food[ing] < r.ingredients[ing]) canMake = false;
+        }
+        let ingStr = Object.entries(r.ingredients).map(([k,v])=>`${itemNameMap[k]||k} x${v}`).join(' ');
+        html += `<div class="workshop-item">
+            <div><span class="font-bold">${r.name}</span><br><span class="text-xs">${r.effect}</span></div>
+            <div class="text-right">
+                <div class="text-xs">${ingStr}</div>
+                <button class="bg-green-600 px-2 py-1 rounded text-xs ${canMake ? '' : 'opacity-50'}" data-recipe="${r.id}" data-advanced="${kitchen.advanced}" ${canMake ? '' : 'disabled'}>制作</button>
+            </div>
+        </div>`;
+    });
+    html += `</div>`;
+
+    if (kitchen.wear > 0) {
+        html += `<button class="bg-yellow-600 px-3 py-1 rounded text-sm mt-2" id="repairBtn">维修 (消耗零件 ${kitchen.wear*2})</button>`;
+    }
+
+    content.innerHTML = html;
+
+    // 绑定制作按钮
+    document.querySelectorAll('[data-recipe]').forEach(btn => {
+        btn.addEventListener('click', function() {
+            let rid = this.dataset.recipe;
+            let isAdvanced = this.dataset.advanced === 'true';
+            let recipe = isAdvanced ? kitchenRecipes.advanced.find(r => r.id === rid) : kitchenRecipes.basic.find(r => r.id === rid);
+            if (recipe) cook(recipe, isAdvanced);
+        });
+    });
+    document.getElementById('assignChefBtn')?.addEventListener('click', function() {
+        let select = document.getElementById('chefSelect');
+        let [id, rid, bidx] = select.value.split('|');
+        let kitchen = game.facilities.kitchen2.built ? game.facilities.kitchen2 : game.facilities.kitchen;
+        kitchen.employee = id;
+        refreshUI(); renderKitchen();
+    });
+    document.getElementById('unassignChefBtn')?.addEventListener('click', function() {
+        let kitchen = game.facilities.kitchen2.built ? game.facilities.kitchen2 : game.facilities.kitchen;
+        kitchen.employee = null;
+        refreshUI(); renderKitchen();
+    });
+    document.getElementById('repairBtn')?.addEventListener('click', function() {
+        let kitchen = game.facilities.kitchen2.built ? game.facilities.kitchen2 : game.facilities.kitchen;
+        repairFacility(kitchen === game.facilities.kitchen2 ? 'kitchen2' : 'kitchen');
+    });
+}
+        // 诊所生产药品（保持原样）
+        function produceMedicine(recipe, isAdvanced) {
+            let clinic = isAdvanced ? game.facilities.clinic2 : game.facilities.clinic;
+            if (!clinic || !clinic.built) {
+                alert('诊所未建造');
+                return;
+            }
+            if (clinic.disabled > 0) {
+                alert(`诊所正在维修中，剩余 ${clinic.disabled} 天`);
+                return;
+            }
+            for (let mat in recipe.materials) {
+                if (game[mat] < recipe.materials[mat]) {
+                    alert(`缺少材料: ${itemNameMap[mat] || mat}`);
+                    return;
+                }
+            }
+            let doctor = null;
+            if (clinic.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === clinic.employee) {
+                            doctor = r.beds[i];
+                            break;
+                        }
+                    }
+                }
+            }
+            let baseSuccess = 0.9;
+            let doctorBonus = 0;
+            if (doctor) {
+                if (doctor.job.includes('神医')) doctorBonus = 0.15;
+                else if (doctor.job.includes('主任医师')) doctorBonus = 0.10;
+                else if (doctor.job.includes('医生')) doctorBonus = 0.05;
+                doctorBonus += (doctor.profLevel - 1) * 0.02;
+            }
+            let clinicBonus = clinic.advanced ? 0.05 : 0;
+            let difficultyPenalty = (recipe.difficulty || 0) * 0.05;
+            let successRate = Math.min(1, baseSuccess + doctorBonus + clinicBonus - difficultyPenalty);
+
+            let baseAccident = clinic.advanced ? 0.03 : 0.05;
+            let doctorReduction = doctor ? ((doctor.rating === 'S' ? 0.03 : doctor.rating === 'A' ? 0.02 : 0.01) + (doctor.profLevel-1)*0.01) : 0;
+            let accidentRate = Math.max(0, baseAccident - doctorReduction);
+            if (!doctor) accidentRate *= 2;
+
+            let rand = Math.random();
+            if (rand < successRate) {
+                for (let mat in recipe.materials) game[mat] -= recipe.materials[mat];
+                game.medicine += 1;
+                alert(`生产成功，获得 ${recipe.name}！`);
+                if (doctor) addExp(doctor, 10);
+                if (doctor && doctor.rating === 'S' && Math.random() < 0.1) {
+                    game.medicine += 1;
+                    alert('妙手回春，额外获得一份！');
+                }
+                game.reputation = Math.min(10000, game.reputation + 3);
+            } else {
+                if (Math.random() < accidentRate) {
+                    let r2 = Math.random();
+                    if (r2 < 0.5) {
+                        alert('生产失败，材料浪费');
+                    } else if (r2 < 0.8) {
+                        clinic.disabled = 1;
+                        alert('设备故障，诊所需维修一天');
+                        game.negativeReputation += 10;
+                    } else if (r2 < 0.95) {
+                        alert('生产事故，医生轻微受伤');
+                        if (doctor) {
+                            doctor.hp = Math.max(0, doctor.hp - 10);
+                            doctor.injured = true;
+                        }
+                        game.negativeReputation += 15;
+                    } else {
+                        alert('严重事故，诊所受损，需维修');
+                        clinic.disabled = 3;
+                        game.negativeReputation += 30;
+                    }
+                } else {
+                    alert('生产失败，材料浪费');
+                }
+            }
+            refreshUI();
+        }
+
+        // 治疗租客（保持原样）
+        function treatTenant(tenant, medicineType) {
+            let clinic = game.facilities.clinic2.built ? game.facilities.clinic2 : game.facilities.clinic;
+            if (!clinic || !clinic.built) {
+                alert('诊所未建造');
+                return;
+            }
+            if (clinic.disabled > 0) {
+                alert(`诊所正在维修中，剩余 ${clinic.disabled} 天`);
+                return;
+            }
+            if (!tenant) return;
+            let healAmount = 0;
+            if (medicineType === 'bandage') {
+                if (game.medicine < 1) { alert('绷带不足'); return; }
+                game.medicine -= 1;
+                healAmount = 20;
+            } else if (medicineType === 'antiseptic') {
+                if (game.medicine < 1) { alert('消毒水不足'); return; }
+                game.medicine -= 1;
+                healAmount = 5;
+                tenant.injured = false;
+            } else if (medicineType === 'antibiotic') {
+                if (game.medicine < 1) { alert('抗生素不足'); return; }
+                game.medicine -= 1;
+                healAmount = 50;
+                tenant.injured = false;
+            } else if (medicineType === 'firstaid') {
+                if (game.medicine < 1) { alert('急救包不足'); return; }
+                game.medicine -= 1;
+                healAmount = 80;
+                tenant.injured = false;
+            } else if (medicineType === 'serum') {
+                if (game.medicine < 1) { alert('血清不足'); return; }
+                game.medicine -= 1;
+                healAmount = 50;
+                tenant.injured = false;
+            } else return;
+
+            let doctor = null;
+            if (clinic.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === clinic.employee) {
+                            doctor = r.beds[i];
+                            break;
+                        }
+                    }
+                }
+            }
+            let healBonus = 1.0;
+            if (doctor) {
+                if (doctor.job.includes('神医')) healBonus = 1.5;
+                else if (doctor.job.includes('主任医师')) healBonus = 1.2;
+                else if (doctor.job.includes('医生')) healBonus = 1.0;
+                healBonus += (doctor.profLevel - 1) * 0.05;
+            }
+            let finalHeal = Math.floor(healAmount * healBonus);
+            tenant.hp = Math.min(100, tenant.hp + finalHeal);
+            if (doctor) addExp(doctor, 5);
+            alert(`治疗成功，${tenant.name} 恢复 ${finalHeal} HP`);
+            refreshUI();
+        }
+
+        // 拆解物品（保持原样）
+        function dismantle(itemId) {
+            let item = dismantleItems.find(i => i.id === itemId);
+            if (!item) return;
+            if (confirm(`确定拆解 ${item.name} 吗？将获得部分材料。`)) {
+                for (let mat in item.materials) {
+                    game[mat] += item.materials[mat];
+                }
+                alert(`拆解成功，获得材料。`);
+                refreshUI();
+            }
+        }
+
+        // 维修设施（保持原样）
+        function repairFacility(facKey) {
+            let fac = game.facilities[facKey];
+            if (!fac || !fac.built) return;
+            if (fac.wear === 0) {
+                alert('该设施无需维修');
+                return;
+            }
+            let cost = fac.wear * 2;
+            if (game.parts < cost) {
+                alert(`零件不足，需要 ${cost} 零件`);
+                return;
+            }
+            game.parts -= cost;
+            fac.wear = 0;
+            alert(`${fac.name} 维修完成`);
+            refreshUI();
+        }
+
+        // 学校培训函数（保持原样）
+        function trainTenant(tenant, type) {
+            let school = game.facilities.school2.built ? game.facilities.school2 : game.facilities.school;
+            if (!school || !school.built) {
+                alert('学校未建造');
+                return;
+            }
+            if (school.disabled > 0) {
+                alert(`学校正在维修中，剩余 ${school.disabled} 天`);
+                return;
+            }
+            if (!tenant && type !== 'graduate') {
+                alert('请选择租客');
+                return;
+            }
+            let teacher = null;
+            if (school.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === school.employee) {
+                            teacher = r.beds[i];
+                            break;
+                        }
+                    }
+                }
+            }
+            let baseSuccess = 0.8;
+            let teacherBonus = 0;
+            if (teacher) {
+                if (teacher.job.includes('教授')) teacherBonus = 0.15;
+                else if (teacher.job.includes('高级教师')) teacherBonus = 0.10;
+                else if (teacher.job.includes('教师')) teacherBonus = 0.05;
+                teacherBonus += (teacher.profLevel - 1) * 0.02;
+            }
+            let schoolBonus = school.advanced ? 0.05 : 0;
+            let successRate = 0;
+            let cost = {};
+            if (type === 'advance') {
+                successRate = Math.min(1, 0.8 + teacherBonus + schoolBonus);
+                cost = { textbook: 1 };
+            } else if (type === 'awaken') {
+                if (tenant.power) { alert('该租客已有异能'); return; }
+                successRate = Math.min(1, 0.3 + teacherBonus*0.5);
+                cost = { equipment: 1, crystalShard: 2 };
+            } else if (type === 'upgrade') {
+                if (!tenant.power) { alert('该租客没有异能'); return; }
+                successRate = Math.min(1, 0.7 + teacherBonus + schoolBonus);
+                cost = { crystalCore: 1 };
+            } else if (type === 'graduate') {
+                successRate = Math.min(1, 0.6 + teacherBonus + schoolBonus);
+                cost = { advTextbook: 2, crystalCore: 1 };
+            }
+            for (let mat in cost) {
+                if (game[mat] < cost[mat]) {
+                    alert(`缺少材料: ${itemNameMap[mat] || mat}`);
+                    return;
+                }
+            }
+            let baseAccident = school.advanced ? 0.05 : 0.08;
+            let teacherReduction = teacher ? ((teacher.rating === 'S' ? 0.03 : teacher.rating === 'A' ? 0.02 : 0.01) + (teacher.profLevel-1)*0.01) : 0;
+            let accidentRate = Math.max(0, baseAccident - teacherReduction);
+            if (!teacher) accidentRate *= 2;
+
+            let rand = Math.random();
+            if (rand < successRate) {
+                for (let mat in cost) game[mat] -= cost[mat];
+                if (type === 'advance') {
+                    let expGain = 50 + Math.floor(Math.random()*50);
+                    if (teacher) {
+                        if (teacher.job.includes('教授')) expGain = Math.floor(expGain * 1.5);
+                        else if (teacher.job.includes('高级教师')) expGain = Math.floor(expGain * 1.2);
+                    }
+                    addExp(tenant, expGain);
+                    alert(`培训成功，${tenant.name} 获得 ${expGain} 经验！`);
+                } else if (type === 'awaken') {
+                    if (Math.random() < successRate) {
+                        tenant.power = powers[Math.floor(Math.random() * powers.length)];
+                        tenant.powerLevel = 1;
+                        alert(`${tenant.name} 成功觉醒异能：${tenant.power}！`);
+                    } else {
+                        alert('觉醒失败，但材料已消耗');
+                    }
+                } else if (type === 'upgrade') {
+                    tenant.powerLevel = (tenant.powerLevel || 1) + 1;
+                    alert(`${tenant.name} 异能提升至 Lv.${tenant.powerLevel}！`);
+                } else if (type === 'graduate') {
+                    let ratingWeights = [5,10,20,30,20,10,5];
+                    if (teacher) ratingWeights = [2,5,15,30,25,15,8];
+                    let total = ratingWeights.reduce((a,b)=>a+b,0);
+                    let r = Math.random() * total;
+                    let cum = 0;
+                    let selectedRating = 'F';
+                    const ratingList = ['F','E','D','C','B','A','S'];
+                    for (let j=0; j<ratingWeights.length; j++) {
+                        cum += ratingWeights[j];
+                        if (r < cum) { selectedRating = ratingList[j]; break; }
+                    }
+                    let job = getRandomJobByRating(selectedRating);
+                    let name = '毕业生' + (game.applicants.length + 1);
+                    let power = null, powerLevel = 0;
+                    if (selectedRating === 'S' || (selectedRating === 'A' && Math.random() < 0.3)) {
+                        power = powers[Math.floor(Math.random() * powers.length)];
+                        powerLevel = 1;
+                    }
+                    let money = 3000 + Math.floor(Math.random()*5000);
+                    let graduate = {
+                        id: 'grad_' + Date.now() + Math.random(),
+                        name, job, rating: selectedRating, money, criminal: false,
+                        power, hp: 100, hunger: 100, injured: false, exp: 0, profLevel: 1, powerLevel
+                    };
+                    game.applicants.push(graduate);
+                    alert(`成功培养出一名毕业生：${name} (${selectedRating})！`);
+                }
+                if (teacher) addExp(teacher, 15);
+                if (teacher && teacher.rating === 'S' && Math.random() < 0.1) {
+                    alert('因材施教，效果翻倍！');
+                }
+                game.reputation = Math.min(10000, game.reputation + 10);
+            } else {
+                if (Math.random() < accidentRate) {
+                    let r2 = Math.random();
+                    if (r2 < 0.5) {
+                        alert('培训失败，材料浪费');
+                    } else if (r2 < 0.8) {
+                        school.disabled = 1;
+                        alert('教学事故，学校需维修一天');
+                        game.negativeReputation += 10;
+                    } else if (r2 < 0.95) {
+                        if (tenant) {
+                            tenant.hp = Math.max(0, tenant.hp - 20);
+                            tenant.injured = true;
+                            alert('学生受伤，HP-20');
+                        }
+                        game.negativeReputation += 15;
+                    } else {
+                        if (teacher) {
+                            teacher.hp = Math.max(0, teacher.hp - 15);
+                            teacher.injured = true;
+                            alert(`教师 ${teacher.name} 受伤`);
+                        }
+                        game.negativeReputation += 20;
+                    }
+                } else {
+                    alert('培训失败，材料浪费');
+                }
+            }
+            refreshUI();
+        }
+
+        // 交易事件函数（保持原样）
+        function tradeEvent(isBuy, item, price, quantity, totalCost, isBlackMarket) {
+            let eventRand = Math.random();
+            let eventType = 'normal';
+            if (isBlackMarket) {
+                if (eventRand < 0.6) eventType = 'normal';
+                else if (eventRand < 0.75) eventType = 'priceFraud';
+                else if (eventRand < 0.85) eventType = 'robbery';
+                else if (eventRand < 0.93) eventType = 'bargain';
+                else if (eventRand < 0.98) eventType = 'mysterious';
+                else eventType = 'crystalExchange';
+            } else {
+                if (eventRand < 0.8) eventType = 'normal';
+                else if (eventRand < 0.9) eventType = 'bargain';
+                else if (eventRand < 0.95) eventType = 'shortChange';
+                else if (eventRand < 0.98) eventType = 'bonus';
+                else eventType = 'caravan';
+            }
+
+            if (game.reputationLevel >= 5) {
+                if (eventType === 'shortChange' || eventType === 'robbery' || eventType === 'priceFraud') {
+                    if (Math.random() < 0.5) eventType = 'normal';
+                }
+            }
+
+            let finalPrice = price;
+            let finalQuantity = quantity;
+            let finalCost = totalCost;
+            let message = '';
+            let itemName = itemNameMap[item] || item;
+
+            switch(eventType) {
+                case 'normal':
+                    message = `交易成功，花费 ${totalCost} 🪙 获得 ${quantity} 个 ${itemName}`;
+                    break;
+                case 'bargain':
+                    if (isBuy) {
+                        finalPrice = Math.floor(price * 0.95);
+                        finalCost = finalPrice * quantity;
+                        message = `讨价还价成功！单价降至 ${finalPrice} 🪙，总价 ${finalCost} 🪙`;
+                    } else {
+                        finalPrice = Math.floor(price * 1.05);
+                        finalCost = finalPrice * quantity;
+                        message = `讨价还价成功！单价升至 ${finalPrice} 🪙，总价 ${finalCost} 🪙`;
+                    }
+                    break;
+                case 'shortChange':
+                    finalQuantity = Math.floor(quantity * 0.9);
+                    if (finalQuantity < 1) finalQuantity = 1;
+                    message = `遭遇缺斤少两！实际只获得 ${finalQuantity} 个 ${itemName}`;
+                    break;
+                case 'bonus':
+                    finalQuantity = quantity + 1;
+                    message = `意外发现！额外获得一个 ${itemName}，总共 ${finalQuantity} 个`;
+                    break;
+                case 'caravan':
+                    if (isBuy) {
+                        let rareItem = ['crystalShard', 'chemical', 'circuit'][Math.floor(Math.random()*3)];
+                        game[rareItem] = (game[rareItem] || 0) + 1;
+                        message = `商队路过！额外获得一个 ${itemNameMap[rareItem]}`;
+                    } else {
+                        message = `交易成功，花费 ${totalCost} 🪙 获得 ${quantity} 个 ${itemName}`;
+                    }
+                    break;
+                case 'priceFraud':
+                    finalPrice = Math.floor(price * 1.2);
+                    finalCost = finalPrice * quantity;
+                    if (game.money < finalCost) {
+                        alert(`价格欺诈！需要 ${finalCost} 🪙，但资金不足，交易失败`);
+                        return null;
+                    }
+                    message = `遭遇价格欺诈！实际单价 ${finalPrice} 🪙，总价 ${finalCost} 🪙`;
+                    break;
+                case 'robbery':
+                    alert('遭遇黑吃黑！被抢劫，交易失败，损失所有资金和物品');
+                    return null;
+                case 'mysterious':
+                    let rare = ['crystalCore', 'amplifier', 'advTextbook'][Math.floor(Math.random()*3)];
+                    game[rare] = (game[rare] || 0) + 1;
+                    message = `神秘商人出现！额外获得一个 ${itemNameMap[rare]}`;
+                    break;
+                case 'crystalExchange':
+                    if (game.crystal >= 1) {
+                        game.crystal -= 1;
+                        game.money += 500;
+                        message = '晶核兑换！消耗1晶核获得500金币';
+                    } else {
+                        message = `交易成功，花费 ${totalCost} 🪙 获得 ${quantity} 个 ${itemName}`;
+                    }
+                    break;
+                default:
+                    message = `交易成功，花费 ${totalCost} 🪙 获得 ${quantity} 个 ${itemName}`;
+            }
+
+            return { finalPrice, finalQuantity, finalCost, message };
+        }
+
+        // 交易购买（保持原样）
+        function buyItem(item, isBlackMarket) {
+            let quantity = parseInt(document.getElementById(`buyQty_${item}`)?.value) || 1;
+            if (quantity < 1) quantity = 1;
+
+            if (isBlackMarket) {
+                let bm = game.blackMarket[item];
+                if (!bm) return;
+                let price = bm.price;
+                let currency = bm.currency;
+                let totalCost = price * quantity;
+
+                if (currency === 'gold' && game.money < totalCost) {
+                    alert('金币不足');
+                    return;
+                }
+                if (currency === 'crystal' && game.crystal < totalCost) {
+                    alert('晶核不足');
+                    return;
+                }
+
+                let eventResult = tradeEvent(true, item, price, quantity, totalCost, true);
+                if (!eventResult) return;
+
+                if (currency === 'gold') {
+                    game.money -= eventResult.finalCost;
+                } else {
+                    game.crystal -= eventResult.finalCost;
+                }
+
+                if (item === 'randomTenant') {
+                    let newTenant = generateApplicants(1)[0];
+                    game.applicants.push(newTenant);
+                    alert(`获得一名随机租客：${newTenant.name} (${newTenant.rating})`);
+                } else {
+                    game[item] = (game[item] || 0) + eventResult.finalQuantity;
+                }
+
+                alert(eventResult.message);
+                game.tradeVolume[item] = (game.tradeVolume[item] || 0) + quantity;
+                refreshUI();
+            } else {
+                let marketItem = game.market[item];
+                if (!marketItem) return;
+                let price = marketItem.current;
+                let totalCost = price * quantity;
+                if (game.money < totalCost) {
+                    alert('金币不足');
+                    return;
+                }
+
+                let eventResult = tradeEvent(true, item, price, quantity, totalCost, false);
+                if (!eventResult) return;
+
+                game.money -= eventResult.finalCost;
+                game[item] = (game[item] || 0) + eventResult.finalQuantity;
+                alert(eventResult.message);
+                game.tradeVolume[item] = (game.tradeVolume[item] || 0) + quantity;
+                refreshUI();
+            }
+        }
+
+        // 交易出售（保持原样）
+        function sellItem(item, isBlackMarket) {
+            let quantity = parseInt(document.getElementById(`sellQty_${item}`)?.value) || 1;
+            if (quantity < 1) quantity = 1;
+
+            if (game[item] < quantity) {
+                alert('库存不足');
+                return;
+            }
+
+            if (isBlackMarket) {
+                let bm = game.blackMarket[item];
+                if (!bm) return;
+                let price = bm.price;
+                let currency = bm.currency;
+                let totalGain = price * quantity;
+
+                if (currency !== 'gold') {
+                    alert('黑市只接受金币交易（出售获得金币）');
+                    return;
+                }
+
+                let eventResult = tradeEvent(false, item, price, quantity, totalGain, true);
+                if (!eventResult) return;
+
+                game[item] -= quantity;
+                game.money += eventResult.finalCost;
+                alert(eventResult.message);
+                game.tradeVolume[item] = (game.tradeVolume[item] || 0) - quantity;
+                refreshUI();
+            } else {
+                let marketItem = game.market[item];
+                if (!marketItem) return;
+                let price = marketItem.current;
+                let totalGain = price * quantity;
+
+                let eventResult = tradeEvent(false, item, price, quantity, totalGain, false);
+                if (!eventResult) return;
+
+                game[item] -= quantity;
+                game.money += eventResult.finalCost;
+                alert(eventResult.message);
+                game.tradeVolume[item] = (game.tradeVolume[item] || 0) - quantity;
+                refreshUI();
+            }
+        }
+
+        // 渲染市场（全中文）
+        function renderMarket() {
+            let div = document.getElementById('tradeContent');
+            let activeTab = document.querySelector('.tab-trade.trade-tab-active')?.dataset.tab || 'market';
+            let kitchenUnlocked = game.facilities.kitchen.built || game.facilities.kitchen2.built;
+            if (!kitchenUnlocked) {
+                div.innerHTML = '<div class="text-center text-gray-400 mt-6">🔒 需要先解锁厨房才能进行物资交易</div>';
+                return;
+            }
+
+            if (activeTab === 'market') {
+                // 普通市场
+                let html = '<div class="max-h-96 overflow-y-auto">';
+                html += '<table class="w-full text-sm"><thead><tr><th>物品</th><th>单价</th><th>库存</th><th>数量</th><th>操作</th></tr></thead><tbody>';
+                for (let [item, data] of Object.entries(game.market)) {
+                    let stock = game[item] || 0;
+                    let itemName = itemNameMap[item] || item;
+                    html += `<tr><td>${itemName}</td><td>${data.current}🪙</td><td>${stock}</td><td>
+                        <input type="number" id="buyQty_${item}" value="1" min="1" class="trade-input w-12 text-xs">
+                        <button class="bg-green-600 px-1 py-0.5 rounded text-xs buy-market" data-item="${item}">买</button>
+                        <input type="number" id="sellQty_${item}" value="1" min="1" class="trade-input w-12 text-xs">
+                        <button class="bg-red-600 px-1 py-0.5 rounded text-xs sell-market" data-item="${item}">卖</button>
+                    </td></tr>`;
+                }
+                html += '</tbody></table></div>';
+                div.innerHTML = html;
+
+                document.querySelectorAll('.buy-market').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let item = this.dataset.item;
+                        buyItem(item, false);
+                    });
+                });
+                document.querySelectorAll('.sell-market').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let item = this.dataset.item;
+                        sellItem(item, false);
+                    });
+                });
+            } else {
+                // 黑市
+                if (game.level < 10) {
+                    div.innerHTML = '<p class="text-center text-gray-500 mt-4">Lv.10解锁黑市</p>';
+                    return;
+                }
+                let html = '<div class="max-h-96 overflow-y-auto">';
+                html += '<table class="w-full text-sm"><thead><tr><th>物品</th><th>价格</th><th>库存</th><th>数量</th><th>操作</th></tr></thead><tbody>';
+                for (let [item, data] of Object.entries(game.blackMarket)) {
+                    let stock = game[item] || 0;
+                    let itemName = itemNameMap[item] || item;
+                    let priceText = data.currency === 'gold' ? `${data.price}🪙` : `${data.price}💎`;
+                    if (data.alt) priceText += ` 或 ${data.alt.crystal}💎`;
+                    html += `<tr><td>${itemName}</td><td>${priceText}</td><td>${stock}</td><td>
+                        <input type="number" id="buyQty_${item}" value="1" min="1" class="trade-input w-12 text-xs">
+                        <button class="bg-green-600 px-1 py-0.5 rounded text-xs buy-black" data-item="${item}">买</button>
+                        ${!data.special ? `<input type="number" id="sellQty_${item}" value="1" min="1" class="trade-input w-12 text-xs">
+                        <button class="bg-red-600 px-1 py-0.5 rounded text-xs sell-black" data-item="${item}">卖</button>` : ''}
+                    </td></tr>`;
+                }
+                html += '</tbody></table></div>';
+                div.innerHTML = html;
+
+                document.querySelectorAll('.buy-black').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let item = this.dataset.item;
+                        buyItem(item, true);
+                    });
+                });
+                document.querySelectorAll('.sell-black').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let item = this.dataset.item;
+                        sellItem(item, true);
+                    });
+                });
+            }
+        }
+
+        // 工坊渲染（完整功能）
+        function renderWorkshop() {
+            let workshop = game.facilities.workshop2.built ? game.facilities.workshop2 : game.facilities.workshop;
+            let content = document.getElementById('facilityContent');
+            if (!workshop || !workshop.built) {
+                let target = workshop === game.facilities.workshop2 ? 'workshop2' : 'workshop';
+                if (game.level < workshop.levelReq) {
+                    content.innerHTML = `<div class="text-gray-500">${workshop.name} Lv.${workshop.levelReq}解锁</div>`;
+                } else {
+                    content.innerHTML = `<div class="flex justify-between items-center"><span>${workshop.name}</span><button class="bg-green-600 px-3 py-1 rounded build-facility" data-fac="${target}">解锁 ${workshop.cost}🪙</button></div>`;
+                }
+                return;
+            }
+            let mechanicName = '无';
+            if (workshop.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === workshop.employee) {
+                            mechanicName = r.beds[i].name + ' Lv.' + r.beds[i].profLevel;
+                            break;
+                        }
+                    }
+                }
+            }
+            let html = `<div><h3 class="font-bold">${workshop.name}</h3>`;
+            html += `<p class="text-sm">机械师: ${mechanicName} 维护费 ${workshop.maint}/月 磨损度: ${workshop.wear || 0}</p>`;
+
+            let mechanics = [];
+            for (let rid in game.rooms) {
+                let r = game.rooms[rid];
+                if (!r.built) continue;
+                for (let i=0; i<r.beds.length; i++) {
+                    let t = r.beds[i];
+                    if (t && (t.job.includes('机械师') || t.job.includes('机械大师'))) {
+                        mechanics.push({ tenant: t, roomId: rid, bedIdx: i });
+                    }
+                }
+            }
+            if (mechanics.length && !workshop.employee) {
+                html += `<div class="mt-2"><select id="mechanicSelect" class="bg-gray-700 text-white p-1 text-sm">`;
+                mechanics.forEach(m => html += `<option value="${m.tenant.id}|${m.roomId}|${m.bedIdx}">${m.tenant.name} Lv.${m.tenant.profLevel}</option>`);
+                html += `</select><button id="assignMechanicBtn" class="bg-blue-600 px-2 py-1 rounded text-sm ml-2">指派</button></div>`;
+            } else if (workshop.employee) {
+                html += `<button id="unassignMechanicBtn" class="bg-red-600 px-2 py-1 rounded text-sm mt-2">解雇机械师</button>`;
+            }
+
+            let recipes = workshop.advanced ? workshopRecipes.advanced : workshopRecipes.basic;
+            html += `<div class="mt-3"><h4 class="font-bold text-sm">可制造物品</h4>`;
+            recipes.forEach(r => {
+                let canCraft = true;
+                for (let mat in r.materials) {
+                    if (game[mat] < r.materials[mat]) canCraft = false;
+                }
+                let matStr = Object.entries(r.materials).map(([k,v])=>`${itemNameMap[k]||k} x${v}`).join(' ');
+                html += `<div class="workshop-item">
+                    <div><span class="font-bold">${r.name}</span><br><span class="text-xs">${r.effect}</span></div>
+                    <div class="text-right">
+                        <div class="text-xs">${matStr}</div>
+                        <button class="bg-green-600 px-2 py-1 rounded text-xs ${canCraft ? '' : 'opacity-50'}" data-recipe="${r.id}" data-advanced="${workshop.advanced}" ${canCraft ? '' : 'disabled'}>制造</button>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+
+            if (workshop.wear > 0) {
+                html += `<button class="bg-yellow-600 px-3 py-1 rounded text-sm mt-2" id="repairBtn">维修 (消耗零件 ${workshop.wear*2})</button>`;
+            }
+            html += `<button class="bg-purple-600 px-3 py-1 rounded text-sm mt-2 ml-2" id="dismantleBtn">拆解物品</button>`;
+
+            content.innerHTML = html;
+
+            document.querySelectorAll('[data-recipe]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let rid = this.dataset.recipe;
+                    let isAdvanced = this.dataset.advanced === 'true';
+                    let recipe = isAdvanced ? workshopRecipes.advanced.find(r => r.id === rid) : workshopRecipes.basic.find(r => r.id === rid);
+                    if (recipe) craft(recipe, isAdvanced);
+                });
+            });
+            document.getElementById('assignMechanicBtn')?.addEventListener('click', function() {
+                let select = document.getElementById('mechanicSelect');
+                let [id, rid, bidx] = select.value.split('|');
+                let workshop = game.facilities.workshop2.built ? game.facilities.workshop2 : game.facilities.workshop;
+                workshop.employee = id;
+                refreshUI(); renderWorkshop();
+            });
+            document.getElementById('unassignMechanicBtn')?.addEventListener('click', function() {
+                let workshop = game.facilities.workshop2.built ? game.facilities.workshop2 : game.facilities.workshop;
+                workshop.employee = null;
+                refreshUI(); renderWorkshop();
+            });
+            document.getElementById('repairBtn')?.addEventListener('click', function() {
+                let workshop = game.facilities.workshop2.built ? game.facilities.workshop2 : game.facilities.workshop;
+                repairFacility(workshop === game.facilities.workshop2 ? 'workshop2' : 'workshop');
+            });
+            document.getElementById('dismantleBtn')?.addEventListener('click', function() {
+                let listDiv = document.getElementById('dismantleList');
+                let html = '';
+                dismantleItems.forEach(item => {
+                    html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                        <span>${item.name}</span>
+                        <button class="bg-red-600 px-2 py-1 rounded text-xs dismantle-exec" data-item="${item.id}">拆解</button>
+                    </div>`;
+                });
+                listDiv.innerHTML = html;
+                document.getElementById('dismantleModal').classList.remove('hidden');
+                document.querySelectorAll('.dismantle-exec').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let id = this.dataset.item;
+                        dismantle(id);
+                        document.getElementById('dismantleModal').classList.add('hidden');
+                    });
+                });
+            });
+        }
+
+        // 渲染诊所
+        function renderClinic() {
+            let clinic = game.facilities.clinic2.built ? game.facilities.clinic2 : game.facilities.clinic;
+            let content = document.getElementById('facilityContent');
+            if (!clinic || !clinic.built) {
+                let target = clinic === game.facilities.clinic2 ? 'clinic2' : 'clinic';
+                if (game.level < clinic.levelReq) {
+                    content.innerHTML = `<div class="text-gray-500">${clinic.name} Lv.${clinic.levelReq}解锁</div>`;
+                } else {
+                    content.innerHTML = `<div class="flex justify-between items-center"><span>${clinic.name}</span><button class="bg-green-600 px-3 py-1 rounded build-facility" data-fac="${target}">解锁 ${clinic.cost}🪙</button></div>`;
+                }
+                return;
+            }
+            let doctorName = '无';
+            if (clinic.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === clinic.employee) {
+                            doctorName = r.beds[i].name + ' Lv.' + r.beds[i].profLevel;
+                            break;
+                        }
+                    }
+                }
+            }
+            let html = `<div><h3 class="font-bold">${clinic.name}</h3>`;
+            html += `<p class="text-sm">医生: ${doctorName} 维护费 ${clinic.maint}/月 磨损度: ${clinic.wear || 0}</p>`;
+
+            let doctors = [];
+            for (let rid in game.rooms) {
+                let r = game.rooms[rid];
+                if (!r.built) continue;
+                for (let i=0; i<r.beds.length; i++) {
+                    let t = r.beds[i];
+                    if (t && (t.job.includes('医生') || t.job.includes('主任医师') || t.job.includes('神医'))) {
+                        doctors.push({ tenant: t, roomId: rid, bedIdx: i });
+                    }
+                }
+            }
+            if (doctors.length && !clinic.employee) {
+                html += `<div class="mt-2"><select id="doctorSelect" class="bg-gray-700 text-white p-1 text-sm">`;
+                doctors.forEach(d => html += `<option value="${d.tenant.id}|${d.roomId}|${d.bedIdx}">${d.tenant.name} Lv.${d.tenant.profLevel}</option>`);
+                html += `</select><button id="assignDoctorBtn" class="bg-blue-600 px-2 py-1 rounded text-sm ml-2">指派</button></div>`;
+            } else if (clinic.employee) {
+                html += `<button id="unassignDoctorBtn" class="bg-red-600 px-2 py-1 rounded text-sm mt-2">解雇医生</button>`;
+            }
+
+            let recipes = clinic.advanced ? clinicRecipes.advanced : clinicRecipes.basic;
+            html += `<div class="mt-3"><h4 class="font-bold text-sm">可生产药品</h4>`;
+            recipes.forEach(r => {
+                let canProduce = true;
+                for (let mat in r.materials) {
+                    if (game[mat] < r.materials[mat]) canProduce = false;
+                }
+                let matStr = Object.entries(r.materials).map(([k,v])=>`${itemNameMap[k]||k} x${v}`).join(' ');
+                html += `<div class="clinic-item">
+                    <div><span class="font-bold">${r.name}</span><br><span class="text-xs">${r.effect}</span></div>
+                    <div class="text-right">
+                        <div class="text-xs">${matStr}</div>
+                        <button class="bg-green-600 px-2 py-1 rounded text-xs ${canProduce ? '' : 'opacity-50'}" data-recipe="${r.id}" data-advanced="${clinic.advanced}" ${canProduce ? '' : 'disabled'}>生产</button>
+                    </div>
+                </div>`;
+            });
+            html += `</div>`;
+
+            html += `<button class="bg-blue-600 px-3 py-1 rounded text-sm mt-2" id="treatBtn">治疗租客</button>`;
+
+            if (clinic.wear > 0) {
+                html += `<button class="bg-yellow-600 px-3 py-1 rounded text-sm mt-2 ml-2" id="repairBtn">维修 (消耗零件 ${clinic.wear*2})</button>`;
+            }
+
+            content.innerHTML = html;
+
+            document.querySelectorAll('[data-recipe]').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let rid = this.dataset.recipe;
+                    let isAdvanced = this.dataset.advanced === 'true';
+                    let recipe = isAdvanced ? clinicRecipes.advanced.find(r => r.id === rid) : clinicRecipes.basic.find(r => r.id === rid);
+                    if (recipe) produceMedicine(recipe, isAdvanced);
+                });
+            });
+            document.getElementById('assignDoctorBtn')?.addEventListener('click', function() {
+                let select = document.getElementById('doctorSelect');
+                let [id, rid, bidx] = select.value.split('|');
+                let clinic = game.facilities.clinic2.built ? game.facilities.clinic2 : game.facilities.clinic;
+                clinic.employee = id;
+                refreshUI(); renderClinic();
+            });
+            document.getElementById('unassignDoctorBtn')?.addEventListener('click', function() {
+                let clinic = game.facilities.clinic2.built ? game.facilities.clinic2 : game.facilities.clinic;
+                clinic.employee = null;
+                refreshUI(); renderClinic();
+            });
+            document.getElementById('treatBtn')?.addEventListener('click', function() {
+                let listDiv = document.getElementById('treatList');
+                let html = '';
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        let t = r.beds[i];
+                        if (t && t.hp < 100) {
+                            html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                                <span>${t.name} HP:${t.hp}</span>
+                                <div>
+                                    <button class="bg-green-600 px-1 py-0.5 rounded text-xs treat-exec" data-room="${rid}" data-bed="${i}" data-med="bandage">绷带</button>
+                                    <button class="bg-green-600 px-1 py-0.5 rounded text-xs treat-exec" data-room="${rid}" data-bed="${i}" data-med="antiseptic">消毒水</button>
+                                    ${clinic.advanced ? `<button class="bg-green-600 px-1 py-0.5 rounded text-xs treat-exec" data-room="${rid}" data-bed="${i}" data-med="antibiotic">抗生素</button>` : ''}
+                                    ${clinic.advanced ? `<button class="bg-green-600 px-1 py-0.5 rounded text-xs treat-exec" data-room="${rid}" data-bed="${i}" data-med="firstaid">急救包</button>` : ''}
+                                    ${clinic.advanced ? `<button class="bg-green-600 px-1 py-0.5 rounded text-xs treat-exec" data-room="${rid}" data-bed="${i}" data-med="serum">血清</button>` : ''}
+                                </div>
+                            </div>`;
+                        }
+                    }
+                }
+                if (html === '') html = '<p class="text-gray-400">没有需要治疗的租客</p>';
+                listDiv.innerHTML = html;
+                document.getElementById('treatModal').classList.remove('hidden');
+                document.querySelectorAll('.treat-exec').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let roomId = this.dataset.room;
+                        let bedIdx = parseInt(this.dataset.bed);
+                        let med = this.dataset.med;
+                        let tenant = game.rooms[roomId].beds[bedIdx];
+                        treatTenant(tenant, med);
+                        document.getElementById('treatModal').classList.add('hidden');
+                    });
+                });
+            });
+            document.getElementById('repairBtn')?.addEventListener('click', function() {
+                let clinic = game.facilities.clinic2.built ? game.facilities.clinic2 : game.facilities.clinic;
+                repairFacility(clinic === game.facilities.clinic2 ? 'clinic2' : 'clinic');
+            });
+        }
+
+        // 渲染学校
+        function renderSchool() {
+            let school = game.facilities.school2.built ? game.facilities.school2 : game.facilities.school;
+            let content = document.getElementById('facilityContent');
+            if (!school || !school.built) {
+                let target = school === game.facilities.school2 ? 'school2' : 'school';
+                if (game.level < school.levelReq) {
+                    content.innerHTML = `<div class="text-gray-500">${school.name} Lv.${school.levelReq}解锁</div>`;
+                } else {
+                    content.innerHTML = `<div class="flex justify-between items-center"><span>${school.name}</span><button class="bg-green-600 px-3 py-1 rounded build-facility" data-fac="${target}">解锁 ${school.cost}🪙</button></div>`;
+                }
+                return;
+            }
+            let teacherName = '无';
+            if (school.employee) {
+                for (let rid in game.rooms) {
+                    let r = game.rooms[rid];
+                    if (!r.built) continue;
+                    for (let i=0; i<r.beds.length; i++) {
+                        if (r.beds[i] && r.beds[i].id === school.employee) {
+                            teacherName = r.beds[i].name + ' Lv.' + r.beds[i].profLevel;
+                            break;
+                        }
+                    }
+                }
+            }
+            let html = `<div><h3 class="font-bold">${school.name}</h3>`;
+            html += `<p class="text-sm">教师: ${teacherName} 维护费 ${school.maint}/月 磨损度: ${school.wear || 0}</p>`;
+
+            let teachers = [];
+            for (let rid in game.rooms) {
+                let r = game.rooms[rid];
+                if (!r.built) continue;
+                for (let i=0; i<r.beds.length; i++) {
+                    let t = r.beds[i];
+                    if (t && (t.job.includes('教师') || t.job.includes('高级教师') || t.job.includes('教授'))) {
+                        teachers.push({ tenant: t, roomId: rid, bedIdx: i });
+                    }
+                }
+            }
+            if (teachers.length && !school.employee) {
+                html += `<div class="mt-2"><select id="teacherSelect" class="bg-gray-700 text-white p-1 text-sm">`;
+                teachers.forEach(t => html += `<option value="${t.tenant.id}|${t.roomId}|${t.bedIdx}">${t.tenant.name} Lv.${t.tenant.profLevel}</option>`);
+                html += `</select><button id="assignTeacherBtn" class="bg-blue-600 px-2 py-1 rounded text-sm ml-2">指派</button></div>`;
+            } else if (school.employee) {
+                html += `<button id="unassignTeacherBtn" class="bg-red-600 px-2 py-1 rounded text-sm mt-2">解雇教师</button>`;
+            }
+
+            html += `<div class="mt-3"><h4 class="font-bold text-sm">培训项目</h4>`;
+            html += `<div class="school-item">
+                <div><span class="font-bold">职业进修</span><br><span class="text-xs">消耗基础教材×1，增加经验</span></div>
+                <button class="bg-blue-600 px-2 py-1 rounded text-xs train-select" data-type="advance">选择</button>
+            </div>`;
+            html += `<div class="school-item">
+                <div><span class="font-bold">异能觉醒</span><br><span class="text-xs">消耗实验器材×1，晶核碎片×2，概率觉醒</span></div>
+                <button class="bg-blue-600 px-2 py-1 rounded text-xs train-select" data-type="awaken">选择</button>
+            </div>`;
+            html += `<div class="school-item">
+                <div><span class="font-bold">异能提升</span><br><span class="text-xs">消耗异能结晶×1，提升异能等级</span></div>
+                <button class="bg-blue-600 px-2 py-1 rounded text-xs train-select" data-type="upgrade">选择</button>
+            </div>`;
+            html += `<div class="school-item">
+                <div><span class="font-bold">新生培养</span><br><span class="text-xs">消耗高级教材×2，异能结晶×1，培养毕业生</span></div>
+                <button class="bg-blue-600 px-2 py-1 rounded text-xs train-select" data-type="graduate">选择</button>
+            </div>`;
+            html += `</div>`;
+
+            if (school.wear > 0) {
+                html += `<button class="bg-yellow-600 px-3 py-1 rounded text-sm mt-2" id="repairBtn">维修 (消耗零件 ${school.wear*2})</button>`;
+            }
+
+            content.innerHTML = html;
+
+            document.querySelectorAll('.train-select').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let type = this.dataset.type;
+                    if (type === 'graduate') {
+                        if (confirm('确定培养一名毕业生？')) {
+                            trainTenant(null, type);
+                        }
+                    } else {
+                        let listDiv = document.getElementById('trainStudentList');
+                        let html = '';
+                        for (let rid in game.rooms) {
+                            let r = game.rooms[rid];
+                            if (!r.built) continue;
+                            for (let i=0; i<r.beds.length; i++) {
+                                let t = r.beds[i];
+                                if (t) {
+                                    html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                                        <span>${t.name} (${t.rating})</span>
+                                        <button class="bg-green-600 px-2 py-1 rounded text-xs train-student" data-room="${rid}" data-bed="${i}" data-type="${type}">选择</button>
+                                    </div>`;
+                                }
+                            }
+                        }
+                        if (html === '') html = '<p class="text-gray-400">没有可培训的租客</p>';
+                        document.getElementById('trainStudentList').innerHTML = html;
+                        document.getElementById('schoolTrainModal').classList.remove('hidden');
+                    }
+                });
+            });
+
+            document.getElementById('assignTeacherBtn')?.addEventListener('click', function() {
+                let select = document.getElementById('teacherSelect');
+                let [id, rid, bidx] = select.value.split('|');
+                let school = game.facilities.school2.built ? game.facilities.school2 : game.facilities.school;
+                school.employee = id;
+                refreshUI(); renderSchool();
+            });
+            document.getElementById('unassignTeacherBtn')?.addEventListener('click', function() {
+                let school = game.facilities.school2.built ? game.facilities.school2 : game.facilities.school;
+                school.employee = null;
+                refreshUI(); renderSchool();
+            });
+            document.getElementById('repairBtn')?.addEventListener('click', function() {
+                let school = game.facilities.school2.built ? game.facilities.school2 : game.facilities.school;
+                repairFacility(school === game.facilities.school2 ? 'school2' : 'school');
+            });
+        }
+
+       
+        // 渲染菜地（完整版）
+function renderGarden() {
+    let garden = game.facilities.garden2.built ? game.facilities.garden2 : game.facilities.garden;
+    let content = document.getElementById('facilityContent');
+    if (!garden || !garden.built) {
+        let target = garden === game.facilities.garden2 ? 'garden2' : 'garden';
+        if (game.level < garden.levelReq) {
+            content.innerHTML = `<div class="text-gray-500">${garden.name} Lv.${garden.levelReq}解锁</div>`;
+        } else {
+            content.innerHTML = `<div class="flex justify-between items-center"><span>${garden.name}</span><button class="bg-green-600 px-3 py-1 rounded build-facility" data-fac="${target}">解锁 ${garden.cost}🪙</button></div>`;
+        }
+        return;
+    }
+    let gardenerName = '无';
+    if (garden.employee) {
+        for (let rid in game.rooms) {
+            let r = game.rooms[rid];
+            if (!r.built) continue;
+            for (let i=0; i<r.beds.length; i++) {
+                if (r.beds[i] && r.beds[i].id === garden.employee) {
+                    gardenerName = r.beds[i].name + ' Lv.' + r.beds[i].profLevel;
+                    break;
+                }
+            }
+        }
+    }
+    let html = `<div><h3 class="font-bold">${garden.name}</h3>`;
+    html += `<p class="text-sm">园丁: ${gardenerName} 维护费 ${garden.maint}/月 磨损度: ${garden.wear || 0}</p>`;
+
+    // 可指派的园丁
+    let gardeners = [];
+    for (let rid in game.rooms) {
+        let r = game.rooms[rid];
+        if (!r.built) continue;
+        for (let i=0; i<r.beds.length; i++) {
+            let t = r.beds[i];
+            if (t && (t.job.includes('园丁') || t.job.includes('资深园丁') || t.job.includes('园艺大师'))) {
+                gardeners.push({ tenant: t, roomId: rid, bedIdx: i });
+            }
+        }
+    }
+    if (gardeners.length && !garden.employee) {
+        html += `<div class="mt-2"><select id="gardenerSelect" class="bg-gray-700 text-white p-1 text-sm">`;
+        gardeners.forEach(g => html += `<option value="${g.tenant.id}|${g.roomId}|${g.bedIdx}">${g.tenant.name} Lv.${g.tenant.profLevel}</option>`);
+        html += `</select><button id="assignGardenerBtn" class="bg-blue-600 px-2 py-1 rounded text-sm ml-2">指派</button></div>`;
+    } else if (garden.employee) {
+        html += `<button id="unassignGardenerBtn" class="bg-red-600 px-2 py-1 rounded text-sm mt-2">解雇园丁</button>`;
+    }
+
+    // 种植位显示
+    html += `<div class="grid grid-cols-2 gap-2 mt-3">`;
+    garden.plots.forEach((plot, idx) => {
+        let status = plot.seed ? `${itemNameMap[plot.seed] || plot.seed} (${plot.daysLeft>0?plot.daysLeft+'天':'可收获'})` : '空地';
+        html += `<div class="plot-box">
+            <div>${status}</div>`;
+        if (!plot.seed) {
+            // 种植选择下拉
+            html += `<select id="seedSelect_${idx}" class="bg-gray-600 text-xs p-1 mt-1">`;
+            html += `<option value="potato">土豆种子 (${game.seeds.potato})</option>`;
+            html += `<option value="green">青菜种子 (${game.seeds.green})</option>`;
+            if (garden.advanced) {
+                html += `<option value="tomato">番茄种子 (${game.seeds.tomato})</option>`;
+                html += `<option value="corn">玉米种子 (${game.seeds.corn})</option>`;
+                html += `<option value="fruit">异能种子 (${game.seeds.fruit})</option>`;
+            }
+            html += `</select>`;
+            html += `<button class="bg-green-600 text-xs px-2 py-1 rounded mt-1 plant-btn" data-garden="${garden === game.facilities.garden2 ? 'garden2' : 'garden'}" data-plot="${idx}">种植</button>`;
+        } else if (plot.daysLeft === 0) {
+            html += `<button class="bg-yellow-600 text-xs px-2 py-1 rounded mt-1 harvest-btn" data-garden="${garden === game.facilities.garden2 ? 'garden2' : 'garden'}" data-plot="${idx}">收获</button>`;
+        }
+        html += `</div>`;
+    });
+    html += `</div>`;
+
+    if (garden.wear > 0) {
+        html += `<button class="bg-yellow-600 px-3 py-1 rounded text-sm mt-2" id="repairBtn">维修 (消耗零件 ${garden.wear*2})</button>`;
+    }
+
+    content.innerHTML = html;
+
+    // 绑定种植按钮
+    document.querySelectorAll('.plant-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            let gardenKey = this.dataset.garden;
+            let plotIdx = parseInt(this.dataset.plot);
+            let garden = game.facilities[gardenKey];
+            let select = document.getElementById(`seedSelect_${plotIdx}`);
+            let seedType = select.value;
+            plantSeed(garden, plotIdx, seedType);
+        });
+    });
+    // 绑定收获按钮
+    document.querySelectorAll('.harvest-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            let gardenKey = this.dataset.garden;
+            let plotIdx = parseInt(this.dataset.plot);
+            let garden = game.facilities[gardenKey];
+            harvest(garden, plotIdx);
+        });
+    });
+    // 指派园丁
+    document.getElementById('assignGardenerBtn')?.addEventListener('click', function() {
+        let select = document.getElementById('gardenerSelect');
+        let [id, rid, bidx] = select.value.split('|');
+        let garden = game.facilities.garden2.built ? game.facilities.garden2 : game.facilities.garden;
+        garden.employee = id;
+        refreshUI(); renderGarden();
+    });
+    document.getElementById('unassignGardenerBtn')?.addEventListener('click', function() {
+        let garden = game.facilities.garden2.built ? game.facilities.garden2 : game.facilities.garden;
+        garden.employee = null;
+        refreshUI(); renderGarden();
+    });
+    document.getElementById('repairBtn')?.addEventListener('click', function() {
+        let garden = game.facilities.garden2.built ? game.facilities.garden2 : game.facilities.garden;
+        repairFacility(garden === game.facilities.garden2 ? 'garden2' : 'garden');
+    });
+}
+
+        function renderFacility() {
+            let tab = document.querySelector('.tab-facility.facility-tab-active')?.dataset.tab || 'kitchen';
+            if (tab === 'kitchen') renderKitchen();
+            else if (tab === 'garden') renderGarden();
+            else if (tab === 'workshop') renderWorkshop();
+            else if (tab === 'clinic') renderClinic();
+            else if (tab === 'school') renderSchool();
+            else document.getElementById('facilityContent').innerHTML = `<p class="text-gray-400">该设施开发中...</p>`;
+        }
+
+        // 仓库刷新
+        function refreshStorageModal() {
+            document.getElementById('storagePotato').innerText = game.food.potato;
+            document.getElementById('storageGreen').innerText = game.food.green;
+            document.getElementById('storageTomato').innerText = game.food.tomato;
+            document.getElementById('storageCorn').innerText = game.food.corn;
+            document.getElementById('storageMeatCan').innerText = game.food.meatCan;
+            document.getElementById('storageFruit').innerText = game.food.fruit;
+            document.getElementById('storagePotatoMush').innerText = game.finishedFood.potatoMush;
+            document.getElementById('storageGreenSoup').innerText = game.finishedFood.greenSoup;
+            document.getElementById('storageTomatoEgg').innerText = game.finishedFood.tomatoEgg;
+            document.getElementById('storageCornSoup').innerText = game.finishedFood.cornSoup;
+            document.getElementById('storageMeatStew').innerText = game.finishedFood.meatStew;
+            document.getElementById('storageFruitPlate').innerText = game.finishedFood.fruitPlate;
+            document.getElementById('storageMedMeal').innerText = game.finishedFood.medMeal;
+            document.getElementById('storageEnergyBar').innerText = game.finishedFood.energyBar;
+            document.getElementById('storagePowerPotion').innerText = game.finishedFood.powerPotion;
+            document.getElementById('storageSeedPotato').innerText = game.seeds.potato;
+            document.getElementById('storageSeedGreen').innerText = game.seeds.green;
+            document.getElementById('storageSeedTomato').innerText = game.seeds.tomato;
+            document.getElementById('storageSeedCorn').innerText = game.seeds.corn;
+            document.getElementById('storageSeedFruit').innerText = game.seeds.fruit;
+            document.getElementById('storageCrystal').innerText = game.crystal;
+            document.getElementById('storageMedicine').innerText = game.medicine;
+            document.getElementById('storageWood').innerText = game.wood;
+            document.getElementById('storageSteel').innerText = game.steel;
+            document.getElementById('storageParts').innerText = game.parts;
+            document.getElementById('storageElectronics').innerText = game.electronics;
+            document.getElementById('storageCrystalShard').innerText = game.crystalShard;
+            document.getElementById('storageCloth').innerText = game.cloth;
+            document.getElementById('storageAlcohol').innerText = game.alcohol;
+            document.getElementById('storageHerb').innerText = game.herb;
+            document.getElementById('storageChemical').innerText = game.chemical;
+            document.getElementById('storagePaper').innerText = game.paper;
+            document.getElementById('storageInk').innerText = game.ink;
+            document.getElementById('storageCircuit').innerText = game.circuit;
+            document.getElementById('storageTextbook').innerText = game.textbook || 0;
+            document.getElementById('storageAdvTextbook').innerText = game.advTextbook || 0;
+            document.getElementById('storageEquipment').innerText = game.equipment || 0;
+            document.getElementById('storageCrystalCore').innerText = game.crystalCore || 0;
+        }
+
+        // 下一天（使用新名声计算）
+        function nextDay() {
+            processDispatch();
+            dailyHunger();
+            dailyGarden();
+            dailyWear();
+            updateMarketPrices();
+            let gain = calcDailyReputation(); // 使用完整计算
+            game.reputation += gain;
+            game.reputation = Math.min(10000, Math.max(0, game.reputation));
+            game.day++;
+            game.monthLeft--;
+            if (game.monthLeft < 0) game.monthLeft = 0;
+            game.applicants = generateApplicants(5 + game.level);
+            refreshUI();
+            if (game.monthLeft === 0) alert('今天可以月结了！');
+        }
+
+        // 月结
+        function monthly() {
+            if (game.monthLeft > 0) { alert(`还有${game.monthLeft}天`); return; }
+            let totalRent = 0;
+            for (let id in game.rooms) {
+                let r = game.rooms[id];
+                if (!r.built) continue;
+                let rent = calcRoomRent(r);
+                if (rent === 0) continue;
+                let per = Math.floor(rent / r.beds.filter(b=>b!==null).length);
+                for (let i=0; i<r.beds.length; i++) {
+                    let t = r.beds[i];
+                    if (t) {
+                        if (t.money >= per) { t.money -= per; totalRent += per; }
+                        else { totalRent += t.money; t.money = 0; if (Math.random() < 0.2) { alert(`${t.name} 付不起房租逃跑了`); r.beds[i] = null; } }
+                    }
+                }
+                if (r.built && game.money >= r.maint) game.money -= r.maint;
+            }
+            game.money += totalRent;
+            game.monthLeft = 30;
+            refreshUI();
+        }
+
+        // 建造模态框
+        function showBuildModal() {
+            let listDiv = document.getElementById('buildList');
+            let html = '';
+            let types = [
+                { type: 'capsule', name: '胶囊隔间', unlock: 1, cost: 1000, extra: {} },
+                { type: 'dorm', name: '集体宿舍', unlock: 2, cost: 3500, extra: {} },
+                { type: 'single', name: '标准单间', unlock: 4, cost: 6000, extra: {} },
+                { type: 'double', name: '温馨双居', unlock: 6, cost: 12000, extra: {} },
+                { type: 'family', name: '家庭套房', unlock: 8, cost: 25000, extra: { wood: 50 } },
+                { type: 'elite', name: '精英公寓', unlock: 10, cost: 45000, extra: { steel: 30 } },
+                { type: 'medical', name: '医疗隔离室', unlock: 12, cost: 35000, extra: { medicine: 10 } },
+                { type: 'villa', name: '独栋别墅', unlock: 15, cost: 120000, extra: { cement: 100, wood: 50 } },
+                { type: 'power', name: '异能修炼室', unlock: 18, cost: 200000, extra: { crystal: 20, steel: 50 } },
+                { type: 'bunker', name: '地下堡垒', unlock: 20, cost: 150000, extra: { rebar: 80, concrete: 80 } }
+            ];
+            types.forEach(t => {
+                if (game.level < t.unlock) {
+                    html += `<div class="bg-gray-700 p-3 rounded opacity-50"><span>${t.name} (Lv.${t.unlock}解锁)</span></div>`;
+                } else {
+                    let avail = 0;
+                    for (let id in game.rooms) if (game.rooms[id].type === t.type && !game.rooms[id].built) avail++;
+                    if (avail === 0) {
+                        html += `<div class="bg-gray-700 p-3 rounded opacity-50"><span>${t.name} (已满)</span></div>`;
+                    } else {
+                        let extraStr = Object.entries(t.extra).map(([k,v])=>`${itemNameMap[k]||k} x${v}`).join(' ');
+                        html += `<div class="bg-gray-700 p-3 rounded flex justify-between items-center">
+                            <div><span class="font-bold">${t.name}</span><span class="text-xs ml-2">剩余 ${avail} 间</span>
+                            <div class="text-xs">🪙 ${t.cost} ${extraStr}</div></div>
+                            <button class="bg-green-600 px-3 py-1 rounded build-type-btn" data-type="${t.type}">建造</button>
+                        </div>`;
+                    }
+                }
+            });
+            listDiv.innerHTML = html;
+            document.getElementById('buildModal').classList.remove('hidden');
+
+            document.querySelectorAll('.build-type-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    let type = this.dataset.type;
+                    let room = null;
+                    for (let id in game.rooms) if (game.rooms[id].type === type && !game.rooms[id].built) { room = game.rooms[id]; break; }
+                    if (!room) return;
+                    if (game.money < room.cost) { alert('金币不足'); return; }
+                    for (let [res, amt] of Object.entries(room.extra)) {
+                        if (res === 'medicine' && game.medicine < amt) { alert('药品不足'); return; }
+                        else if (res === 'crystal' && game.crystal < amt) { alert('晶核不足'); return; }
+                        else if (game[res] < amt) { alert(`${itemNameMap[res]||res}不足`); return; }
+                    }
+                    game.money -= room.cost;
+                    for (let [res, amt] of Object.entries(room.extra)) {
+                        if (res === 'medicine') game.medicine -= amt;
+                        else if (res === 'crystal') game.crystal -= amt;
+                        else game[res] -= amt;
+                    }
+                    room.built = true;
+                    document.getElementById('buildModal').classList.add('hidden');
+                    refreshUI();
+                });
+            });
+        }
+
+        // 批量派遣
+        let currentFilter = 'powerOnly';
+        function showBatchDispatchModal() {
+            document.querySelectorAll('.filter-option').forEach(opt => opt.classList.remove('selected'));
+            document.querySelector(`.filter-option[data-filter="${currentFilter}"]`).classList.add('selected');
+            document.getElementById('batchDispatchModal').classList.remove('hidden');
+        }
+        function executeBatchDispatch() {
+            let count = 0;
+            for (let rid in game.rooms) {
+                let r = game.rooms[rid];
+                if (!r.built) continue;
+                for (let i=0; i<r.beds.length; i++) {
+                    let t = r.beds[i];
+                    if (!t) continue;
+                    let key = `${rid}-${i}`;
+                    if (game.dispatched[key] || isTenantEmployed(t.id)) continue;
+                    let ok = false;
+                    if (currentFilter === 'powerOnly') ok = !!t.power;
+                    else if (currentFilter === 'ratingB') ok = ['B','A','S'].includes(t.rating);
+                    else if (currentFilter === 'ratingA') ok = ['A','S'].includes(t.rating);
+                    else ok = true;
+                    if (ok) { game.dispatched[key] = true; count++; }
+                }
+            }
+            document.getElementById('batchDispatchModal').classList.add('hidden');
+            alert(`派出 ${count} 人`); refreshUI();
+        }
+
+        // 显示装备管理模态框
+        function showEquipModal(tenant) {
+            game.selectedPowerTenant = tenant; // 复用变量存储当前租客
+            document.getElementById('equipTenantInfo').innerText = `${tenant.name} 的装备`;
+            let slotsDiv = document.getElementById('equipSlots');
+            let html = '';
+            // 护甲槽
+            html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                <span>🛡️ 护甲: ${tenant.equipment.armor ? (itemNameMap[tenant.equipment.armor] || tenant.equipment.armor) : '无'}</span>
+                <div>
+                    ${!tenant.equipment.armor ? 
+                        `<button class="bg-green-600 px-2 py-1 rounded text-xs equip-slot" data-slot="armor">装备</button>` : 
+                        `<button class="bg-red-600 px-2 py-1 rounded text-xs unequip-slot" data-slot="armor">卸下</button>`}
+                </div>
+            </div>`;
+            // 武器槽
+            html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                <span>🔪 武器: ${tenant.equipment.weapon ? (itemNameMap[tenant.equipment.weapon] || tenant.equipment.weapon) : '无'}</span>
+                <div>
+                    ${!tenant.equipment.weapon ? 
+                        `<button class="bg-green-600 px-2 py-1 rounded text-xs equip-slot" data-slot="weapon">装备</button>` : 
+                        `<button class="bg-red-600 px-2 py-1 rounded text-xs unequip-slot" data-slot="weapon">卸下</button>`}
+                </div>
+            </div>`;
+            // 工具槽
+            html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                <span>🔧 工具: ${tenant.equipment.tool ? (itemNameMap[tenant.equipment.tool] || tenant.equipment.tool) : '无'}</span>
+                <div>
+                    ${!tenant.equipment.tool ? 
+                        `<button class="bg-green-600 px-2 py-1 rounded text-xs equip-slot" data-slot="tool">装备</button>` : 
+                        `<button class="bg-red-600 px-2 py-1 rounded text-xs unequip-slot" data-slot="tool">卸下</button>`}
+                </div>
+            </div>`;
+            // 特殊槽
+            html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                <span>✨ 特殊: ${tenant.equipment.special ? (itemNameMap[tenant.equipment.special] || tenant.equipment.special) : '无'}</span>
+                <div>
+                    ${!tenant.equipment.special ? 
+                        `<button class="bg-green-600 px-2 py-1 rounded text-xs equip-slot" data-slot="special">装备</button>` : 
+                        `<button class="bg-red-600 px-2 py-1 rounded text-xs unequip-slot" data-slot="special">卸下</button>`}
+                </div>
+            </div>`;
+            slotsDiv.innerHTML = html;
+            document.getElementById('equipModal').classList.remove('hidden');
+        }
+
+        // 显示选择装备子模态框
+        function showSelectEquipModal(slot, tenant) {
+            let listDiv = document.getElementById('selectEquipList');
+            let html = '';
+            // 根据槽位筛选可装备的物品
+            let availableItems = [];
+            if (slot === 'armor' && game.armor > 0) {
+                availableItems.push({ id: 'armor', name: '合金护甲', count: game.armor });
+            } else if (slot === 'weapon' && game.knife > 0) {
+                availableItems.push({ id: 'knife', name: '战术刀具', count: game.knife });
+            } else if (slot === 'tool') {
+                if (game.shovel > 0) availableItems.push({ id: 'shovel', name: '铁锹', count: game.shovel });
+                if (game.flashlight > 0) availableItems.push({ id: 'flashlight', name: '手电筒', count: game.flashlight });
+            } else if (slot === 'special' && game.amplifier > 0) {
+                availableItems.push({ id: 'amplifier', name: '异能增幅器', count: game.amplifier });
+            }
+
+            if (availableItems.length === 0) {
+                html = '<p class="text-gray-400">没有可用的装备</p>';
+            } else {
+                availableItems.forEach(item => {
+                    html += `<div class="flex justify-between items-center bg-gray-700 p-2 rounded">
+                        <span>${item.name} x${item.count}</span>
+                        <button class="bg-green-600 px-2 py-1 rounded text-xs select-equip-item" data-slot="${slot}" data-item="${item.id}">选择</button>
+                    </div>`;
+                });
+            }
+            listDiv.innerHTML = html;
+            document.getElementById('selectEquipModal').classList.remove('hidden');
+        }
+
+        // 装备物品
+        function equipItem(tenant, slot, itemId) {
+            // 减少库存
+            if (game[itemId] <= 0) return;
+            game[itemId]--;
+            // 设置租客装备
+            tenant.equipment[slot] = itemId;
+            // 关闭子模态框，刷新装备主模态框
+            document.getElementById('selectEquipModal').classList.add('hidden');
+            showEquipModal(tenant);
+            refreshUI();
+        }
+
+        // 卸下装备
+        function unequipItem(tenant, slot) {
+            let itemId = tenant.equipment[slot];
+            if (!itemId) return;
+            // 归还到库存
+            game[itemId] = (game[itemId] || 0) + 1;
+            tenant.equipment[slot] = null;
+            // 刷新装备主模态框
+            showEquipModal(tenant);
+            refreshUI();
+        }
+
+        // 初始化
+        function init() {
+            document.getElementById('acceptSystemBtn').addEventListener('click', function() {
+                document.getElementById('storyOverlay').style.display = 'none';
+                document.getElementById('gameContainer').classList.remove('hidden');
+                game.applicants = generateApplicants(6);
+                refreshUI();
+            });
+
+            document.getElementById('tutorialBtn').addEventListener('click', ()=>document.getElementById('tutorialModal').classList.remove('hidden'));
+            document.getElementById('closeTutorialBtn').addEventListener('click', ()=>document.getElementById('tutorialModal').classList.add('hidden'));
+
+            document.getElementById('levelBtn').addEventListener('click', function() {
+                const levelMap = [
+                    { level:1, need:0, title:'新手房东' },
+                    { level:2, need:3, title:'入门房东' },
+                    { level:3, need:6, title:'进阶房东' },
+                    { level:4, need:10, title:'熟练房东' },
+                    { level:5, need:15, title:'资深房东' },
+                    { level:6, need:20, title:'精英房东' },
+                    { level:7, need:25, title:'专家房东' },
+                    { level:8, need:30, title:'大师房东' },
+                    { level:9, need:35, title:'金牌房东' },
+                    { level:10, need:40, title:'区域房东' },
+                    { level:11, need:45, title:'城市房东' },
+                    { level:12, need:50, title:'枢纽房东' },
+                    { level:13, need:55, title:'霸主房东' },
+                    { level:14, need:60, title:'末世房东' },
+                    { level:15, need:70, title:'包租女皇' }
+                ];
+                let tbody = document.getElementById('levelTableBody');
+                let html = '';
+                levelMap.forEach(l => {
+                    html += `<tr class="border-b border-gray-700"><td class="py-1">Lv.${l.level}</td><td>${l.title}</td><td>${l.need}</td></tr>`;
+                });
+                tbody.innerHTML = html;
+                document.getElementById('levelInfoModal').classList.remove('hidden');
+            });
+            document.getElementById('closeLevelModal').addEventListener('click', ()=>document.getElementById('levelInfoModal').classList.add('hidden'));
+
+            document.getElementById('storageBtn').addEventListener('click', ()=>{ refreshStorageModal(); document.getElementById('storageModal').classList.remove('hidden'); });
+            document.getElementById('closeStorageModal').addEventListener('click', ()=>document.getElementById('storageModal').classList.add('hidden'));
+
+            document.getElementById('nextDayBtn').addEventListener('click', nextDay);
+            document.getElementById('monthBtn').addEventListener('click', monthly);
+            document.getElementById('buildBtn').addEventListener('click', showBuildModal);
+            document.getElementById('closeBuildModal').addEventListener('click', ()=>document.getElementById('buildModal').classList.add('hidden'));
+
+            document.getElementById('batchDispatchBtn').addEventListener('click', showBatchDispatchModal);
+            document.getElementById('executeBatchDispatch').addEventListener('click', executeBatchDispatch);
+            document.getElementById('closeBatchModal').addEventListener('click', ()=>document.getElementById('batchDispatchModal').classList.add('hidden'));
+
+            document.querySelectorAll('.filter-option').forEach(opt => opt.addEventListener('click', function() {
+                document.querySelectorAll('.filter-option').forEach(o=>o.classList.remove('selected'));
+                this.classList.add('selected'); currentFilter = this.dataset.filter;
+            }));
+
+            document.getElementById('confirmPowerUpgrade').addEventListener('click', function() {
+                let t = game.selectedPowerTenant;
+                if (!t) return;
+                let cost = 1 + (t.powerLevel || 1);
+                if (game.crystal < cost) { alert('晶核不足'); return; }
+                game.crystal -= cost;
+                t.powerLevel = (t.powerLevel || 1) + 1;
+                document.getElementById('powerUpgradeModal').classList.add('hidden');
+                refreshUI();
+            });
+            document.getElementById('closePowerModal').addEventListener('click', ()=>document.getElementById('powerUpgradeModal').classList.add('hidden'));
+
+            document.getElementById('closeTenantModal').addEventListener('click', ()=>document.getElementById('tenantModal').classList.add('hidden'));
+            document.getElementById('closeDecorModal').addEventListener('click', ()=>document.getElementById('decorModal').classList.add('hidden'));
+            document.getElementById('closeDismantleModal').addEventListener('click', ()=>document.getElementById('dismantleModal').classList.add('hidden'));
+            document.getElementById('closeTreatModal').addEventListener('click', ()=>document.getElementById('treatModal').classList.add('hidden'));
+            document.getElementById('closeTrainModal').addEventListener('click', ()=>document.getElementById('schoolTrainModal').classList.add('hidden'));
+            document.getElementById('closeFeedModal').addEventListener('click', ()=>document.getElementById('feedModal').classList.add('hidden'));
+            document.getElementById('closeEquipModal').addEventListener('click', () => {
+                document.getElementById('equipModal').classList.add('hidden');
+            });
+            document.getElementById('closeSelectEquipModal').addEventListener('click', () => {
+                document.getElementById('selectEquipModal').classList.add('hidden');
+            });
+
+            // 喂食执行
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('feed-exec')) {
+                    let foodId = e.target.dataset.food;
+                    feedTenant(foodId);
+                }
+            });
+
+            // 学校培训学生选择
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('train-student')) {
+                    let roomId = e.target.dataset.room;
+                    let bedIdx = parseInt(e.target.dataset.bed);
+                    let type = e.target.dataset.type;
+                    let tenant = game.rooms[roomId].beds[bedIdx];
+                    if (tenant) {
+                        trainTenant(tenant, type);
+                    }
+                    document.getElementById('schoolTrainModal').classList.add('hidden');
+                }
+            });
+
+            // 装备槽点击（打开选择子模态框）
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('equip-slot')) {
+                    let slot = e.target.dataset.slot;
+                    let tenant = game.selectedPowerTenant;
+                    if (tenant) showSelectEquipModal(slot, tenant);
+                }
+            });
+
+            // 卸下装备
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('unequip-slot')) {
+                    let slot = e.target.dataset.slot;
+                    let tenant = game.selectedPowerTenant;
+                    if (tenant) unequipItem(tenant, slot);
+                }
+            });
+
+            // 选择装备物品
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('select-equip-item')) {
+                    let slot = e.target.dataset.slot;
+                    let itemId = e.target.dataset.item;
+                    let tenant = game.selectedPowerTenant;
+                    if (tenant) equipItem(tenant, slot, itemId);
+                }
+            });
+
+            // 租客申请
+            document.getElementById('tenantBtn').addEventListener('click', function() {
+                let list = document.getElementById('applicantsList');
+                let html = '';
+                game.applicants.forEach(app => {
+                    html += `<div class="bg-gray-700 p-3 rounded flex justify-between items-center">
+                        <div><span class="font-bold">${app.name}</span> <span class="rating-${app.rating}">${app.rating}</span><br>
+                        <span class="text-xs">${app.job} Lv.${app.profLevel} 💰${app.money} ${app.power?'⚡'+app.power:''}</span></div>
+                        <div><button class="bg-green-600 px-2 py-1 rounded text-sm accept-app" data-id="${app.id}">同意</button>
+                        <button class="bg-red-600 px-2 py-1 rounded text-sm reject-app" data-id="${app.id}">拒绝</button></div>
+                    </div>`;
+                });
+                list.innerHTML = html;
+                document.getElementById('tenantModal').classList.remove('hidden');
+
+                document.querySelectorAll('.accept-app').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let id = this.dataset.id;
+                        let idx = game.applicants.findIndex(a=>a.id===id);
+                        if (idx===-1) return;
+                        let app = game.applicants[idx];
+                        for (let rid in game.rooms) {
+                            let r = game.rooms[rid];
+                            if (!r.built) continue;
+                            for (let i=0; i<r.beds.length; i++) {
+                                if (r.beds[i] === null) {
+                                    r.beds[i] = app;
+                                    game.totalRented++;
+                                    game.applicants.splice(idx,1);
+                                    document.getElementById('tenantModal').classList.add('hidden');
+                                    refreshUI();
+                                    return;
+                                }
+                            }
+                        }
+                        alert('无空床位');
+                    });
+                });
+                document.querySelectorAll('.reject-app').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        let id = this.dataset.id;
+                        let idx = game.applicants.findIndex(a=>a.id===id);
+                        if (idx!==-1) {
+                            if (Math.random()<0.2) {
+                                game.money = Math.max(0, game.money - Math.floor(game.money*0.05));
+                                alert('租客报复，偷走5%资金');
+                                game.negativeReputation += 20;
+                            }
+                            game.applicants.splice(idx,1);
+                            document.getElementById('tenantModal').classList.add('hidden');
+                            refreshUI();
+                        }
+                    });
+                });
+            });
+
+            // 设施标签切换
+            document.querySelectorAll('.tab-facility').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-facility').forEach(b => { b.classList.remove('facility-tab-active'); b.classList.add('text-gray-400'); });
+                    this.classList.add('facility-tab-active'); this.classList.remove('text-gray-400');
+                    renderFacility();
+                });
+            });
+
+            // 市场标签切换
+            document.querySelectorAll('.tab-trade').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-trade').forEach(b => {
+                        b.classList.remove('trade-tab-active');
+                        b.classList.add('text-gray-400');
+                    });
+                    this.classList.add('trade-tab-active');
+                    this.classList.remove('text-gray-400');
+                    renderMarket();
+                });
+            });
+
+            // 设施建造
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('build-facility')) {
+                    let fac = e.target.dataset.fac;
+                    let f = game.facilities[fac];
+                    if (!f) return;
+                    if (game.level < f.levelReq) { alert(`等级不足 Lv.${f.levelReq}`); return; }
+                    if (game.money >= f.cost) {
+                        game.money -= f.cost;
+                        f.built = true;
+                        refreshUI();
+                    } else alert('资金不足');
+                }
+            });
+
+            // 点击背景关闭模态框
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('fixed')) {
+                    document.querySelectorAll('.fixed').forEach(modal => modal.classList.add('hidden'));
+                }
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
